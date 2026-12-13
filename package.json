@@ -24,7 +24,7 @@
     "attachments:gc": "tsx scripts/attachment-gc.ts"
   },
   "dependencies": {
-    "next": "16.4.0",
+    "next": "16.4.6",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.4.299",
     "pg": "8.23.1",
@@ -41,7 +41,7 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.4",
-    "eslint-config-next": "16.4.0",
+    "eslint-config-next": "16.4.6",
     "miniprogram-api-typings": "5.3.2",
     "postcss": "8.5.23",
     "prettier": "3.9.10",

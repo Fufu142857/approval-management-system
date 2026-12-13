@@ -1,0 +1,27 @@
+name: Compose acceptance
+on:
+  push:
+    branches: [stage/s08-delivery]
+    paths:
+      - ".github/workflows/compose.yml"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "compose*.yaml"
+      - "scripts/**"
+      - "package.json"
+      - "pnpm*.yaml"
+      - "db/**"
+      - "src/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recreate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build, exercise OCR and verify both volumes after recreation
+        run: sh scripts/check-compose.sh

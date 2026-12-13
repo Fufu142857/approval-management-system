@@ -54,4 +54,8 @@ S06b 已推送。分支 `stage/s06c-miniprogram-purchase` 从 `a3484ad` 开始�
 
 下一阶段为 S08 部署与交付验收。应用镜像需包含 Tesseract 和中英文语言包。构建器提示当前 Next.js 版本有安全更新，部署前需评估升级并回归。真机联调和移动端自定义审批由本人另行完成。
 
+## S08 部署与交付验收
+
+`stage/s08-delivery` 从 `bd0f030` 开始。Web 镜像和 Compose 配置已加入。启动时先迁移并幂等初始化，数据库和附件各有独立命名卷。Next.js 和配套 ESLint 配置更新至 16.4.6。本地生产构建和容器初始化入口编译通过。当前 Mac 未安装 Docker，下一步用 Linux runner 验证容器重建并整理交付材料。
+
 [运行说明](../README.md) · [数据库](DATABASE.md) · [接口](API.md) · [历史开发记录](DEVELOPMENT_LOG.md)

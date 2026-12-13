@@ -7,14 +7,14 @@
 将 `.env.example` 复制为 `.env`，自行设置随机数据库密码和至少 12 字符的管理员初始密码。数据库连接中的密码必须与 POSTGRES_PASSWORD 一致；包含特殊 URI 字符时需要 URL 编码。
 
 ```sh
-docker compose up -d db
+docker compose -f compose.yaml -f compose.dev.yaml up -d --wait db
 pnpm db:migrate
 pnpm db:seed
 ```
 
 数据库端口仅绑定 127.0.0.1:55432，持久化到 postgres-data 卷。`docker compose down` 保留卷；不要使用 `down -v`，除非明确需要删除数据库。
 
-当前开发机器没有 Docker，本阶段可用原生 PostgreSQL 实测；Compose 配置不能因此视为已经实机部署通过。完整 Web 镜像与跨机器重建验收留在后续交付阶段。
+以上仅适用于宿主机开发。完整部署用 `docker compose up -d --build --wait`，容器内部使用 db:5432，不发布数据库端口。请勿同时运行两个连接到同一数据库但使用不同附件目录的 Web 服务。
 
 ## 当前机器的原生 PostgreSQL
 
