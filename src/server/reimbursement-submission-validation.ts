@@ -1,4 +1,5 @@
 import type { PoolClient } from "pg";
+import { effectiveReceiptNumber } from "./receipt-number";
 import { z } from "zod";
 import {
   reimbursementDraftSchema,
@@ -35,7 +36,7 @@ export async function validateReimbursementSubmission(
       sizeBytes: number;
       sha256: string;
     }>(
-      `SELECT id,reimbursement_item_id AS "itemId",receipt_number AS "receiptNumber",mime_type AS "mimeType",
+      `SELECT id,reimbursement_item_id AS "itemId",${effectiveReceiptNumber} AS "receiptNumber",mime_type AS "mimeType",
       storage_key AS "storageKey",size_bytes AS "sizeBytes",sha256 FROM attachments WHERE app_id=$1 ORDER BY id`,
       [saved.id],
     )

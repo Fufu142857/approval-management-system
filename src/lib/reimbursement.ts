@@ -9,7 +9,7 @@ export const reimbursementCategories = [
   "office",
   "other",
 ] as const;
-const money = z
+export const expenseAmountSchema = z
   .string()
   .regex(/^(0|[1-9]\d{0,11})(\.\d{1,2})?$/, "金额最多十二位整数和两位小数")
   .transform((value) => {
@@ -17,16 +17,15 @@ const money = z
     return `${whole}.${fraction.padEnd(2, "0")}`;
   })
   .refine((value) => value !== "0.00", "金额必须大于零");
+export const expenseDateSchema = z.iso
+  .date()
+  .refine((value) => value >= "0001-01-01", "日期无效");
 const item = z.strictObject({
   id: z.uuid().optional(),
   category: z.enum(reimbursementCategories).nullable().default(null),
-  expenseDate: z.iso
-    .date()
-    .refine((value) => value >= "0001-01-01", "日期无效")
-    .nullable()
-    .default(null),
+  expenseDate: expenseDateSchema.nullable().default(null),
   purpose: z.string().trim().max(2000).default(""),
-  amount: money.nullable().default(null),
+  amount: expenseAmountSchema.nullable().default(null),
   noReceipt: z.boolean().default(false),
   noReceiptReason: z.string().trim().max(2000).default(""),
 });

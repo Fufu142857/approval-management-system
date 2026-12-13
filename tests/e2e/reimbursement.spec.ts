@@ -686,3 +686,62 @@ test("本人已批来源分页选择跨页保留、取消关联与独立报销�
     ]);
   }
 });
+
+test("票据 OCR 先核对后填入，识别失败仍可手填", async ({ page }) => {
+  test.skip(process.env.TEST_RECEIPT_OCR !== "1", "需本地 Tesseract 和语言包");
+  await signIn(page, "roster_06");
+  const draft = await create(page, "票据核对演示");
+  await page.goto(`/reimbursement/drafts/${draft.id}`);
+  const lines = [
+    "SAMPLE RECEIPT",
+    "Invoice No: 98765432",
+    "Date: 2026-10-18",
+    "Total: 256.00",
+  ];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430">
+    <rect width="100%" height="100%" fill="white"/>
+    ${lines.map((line, i) => `<text x="60" y="${88 + i * 90}" font-family="sans-serif" font-size="47">${line}</text>`).join("")}
+  </svg>`;
+  await upload(
+    page,
+    "sample.png",
+    await sharp(Buffer.from(svg)).png().toBuffer(),
+  );
+  await page.locator("#title").fill("其他未保存修改");
+  const recognize = page.getByRole("button", { name: "识别并核对" });
+  await recognize.click();
+  const dialog = page.getByRole("dialog", { name: "核对票据" });
+  const apply = dialog.getByRole("button", { name: "确认并填入" });
+  await expect(apply).toBeEnabled({ timeout: 15000 });
+  await expect(page.locator("#ocrDate")).toHaveValue("2026-10-18");
+  await expect(page.locator("#ocrAmount")).toHaveValue("256.00");
+  await expect(page.locator("#ocrNumber")).toHaveValue("98765432");
+  expect((await read(page, draft.id)).items[0].amount).toBe("0.10");
+  await dialog.screenshot({
+    path: "tmp/screenshots/reimbursement-ocr-recognized.png",
+  });
+  await page.locator("#ocrAmount").fill("255.80");
+  await page.locator("#ocrNumber").fill("98765433");
+  await apply.click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("#title")).toHaveValue("其他未保存修改");
+  await expect(page.locator("#items-0-amount")).toHaveValue("255.80");
+  await expect(
+    page.getByText("票据号码：98765433", { exact: true }),
+  ).toBeVisible();
+  const saved = await read(page, draft.id);
+  expect(saved.title).toBe(draft.title);
+  expect(saved.items[0].amount).toBe("255.80");
+  await page.locator("#attachmentItem").selectOption(draft.items[1].id);
+  await upload(page, "blank.png", await png());
+  await recognize.last().click();
+  await expect(apply).toBeEnabled({ timeout: 15000 });
+  await expect(dialog.getByText("手动录入")).toBeVisible();
+  await dialog.screenshot({
+    path: "tmp/screenshots/reimbursement-ocr-manual.png",
+  });
+  await page.locator("#ocrAmount").fill("98.50");
+  await apply.click();
+  await expect(dialog).toBeHidden();
+  expect((await read(page, draft.id)).items[1].amount).toBe("98.50");
+});

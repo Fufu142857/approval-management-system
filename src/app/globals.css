@@ -1627,3 +1627,41 @@ summary {
     gap: 10px;
   }
 }
+
+.reimbursement-receipt .text-button {
+  margin-inline-start: 12px;
+}
+.receipt-review {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 22px;
+  margin-top: 14px;
+}
+.receipt-review a {
+  display: block;
+  background: #f6f7f9;
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+}
+.receipt-review img {
+  display: block;
+  width: 100%;
+  height: min(48vh, 400px);
+  object-fit: contain;
+  margin-bottom: 8px;
+}
+.receipt-review form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+@media (max-width: 650px) {
+  .receipt-review {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .receipt-review img {
+    height: 23vh;
+  }
+}

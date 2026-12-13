@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
+import { effectiveReceiptNumber } from "./receipt-number";
 import {
   maxAttachments,
   maxApplicationAttachmentBytes,
@@ -22,7 +23,7 @@ import {
 import { validateAttachment } from "./attachment-validation";
 
 const columns = `id,app_id AS "appId",uploader_id AS "uploaderId",original_name AS "originalName",
- mime_type AS "mimeType",size_bytes AS "sizeBytes",sha256,created_at AS "createdAt",reimbursement_item_id AS "itemId",receipt_number AS "receiptNumber"`;
+ mime_type AS "mimeType",size_bytes AS "sizeBytes",sha256,created_at AS "createdAt",reimbursement_item_id AS "itemId",${effectiveReceiptNumber} AS "receiptNumber"`;
 type AttachmentRow = Omit<ReimbursementAttachment, "createdAt"> & {
   createdAt: Date;
 };

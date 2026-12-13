@@ -255,3 +255,11 @@ button.upload {
   border-top: 1rpx solid #eceef1;
   padding: 18rpx 26rpx calc(18rpx + env(safe-area-inset-bottom));
 }
+
+.receipt-image {
+  display: block;
+  width: 100%;
+  height: 380rpx;
+  background: #f5f6f8;
+  border-radius: 12rpx;
+}

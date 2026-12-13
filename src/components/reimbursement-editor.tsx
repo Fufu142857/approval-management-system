@@ -1,5 +1,11 @@
 "use client";
 import Link from "next/link";
+import { ReceiptReview, type Review } from "./receipt-review";
+import type {
+  Recognition,
+  ReceiptConfirmation,
+  ReceiptFields,
+} from "@/lib/receipt-ocr";
 import { useEffect, useRef, useState } from "react";
 import {
   api,
@@ -106,6 +112,11 @@ export function ReimbursementEditor({
     ReimbursementLinkSummary[]
   >(initial?.linkedApplications ?? []);
   const [itemId, setItemId] = useState("");
+  const [review, setReview] = useState<Review | null>(null);
+  const [reading, setReading] = useState("");
+  const reviewIndex = form.items.findIndex(
+    (row) => row.id === review?.file.itemId,
+  );
   const [receiptNumber, setReceiptNumber] = useState("");
   const locked = useRef(false);
   const leaving = useRef(false);
@@ -193,6 +204,72 @@ export function ReimbursementEditor({
       setBusy(false);
       setConfirm(null);
     }
+  }
+  function recognize(file: ReimbursementAttachment) {
+    if (!draft) return;
+    void run(async () => {
+      setReading(file.id);
+      try {
+        const result = await api<Recognition>(
+          `/reimbursement-drafts/${draft.id}/attachments/${file.id}/ocr`,
+          { method: "POST", body: JSON.stringify({ version: draft.version }) },
+        );
+        setReview({ file, result });
+      } catch (e) {
+        if (e instanceof RequestError && (e.status === 0 || e.status >= 500)) {
+          setError("识别暂不可用，请重试或直接手动填写费用。");
+          return;
+        }
+        throw e;
+      } finally {
+        setReading("");
+      }
+    });
+  }
+  function confirmReceipt(fields: ReceiptFields) {
+    if (!draft || !review) return;
+    const { file, result } = review;
+    void run(async () => {
+      const { version, itemId, confirmed } = await api<ReceiptConfirmation>(
+        `/reimbursement-drafts/${draft.id}/attachments/${file.id}/ocr`,
+        {
+          method: "PUT",
+          body: JSON.stringify({
+            version: draft.version,
+            attemptId: result.attemptId,
+            ...fields,
+          }),
+        },
+      );
+      const values = {
+        expenseDate: confirmed.expenseDate,
+        amount: confirmed.amount,
+      };
+      const items = draft.items.map((row) =>
+        row.id === itemId ? { ...row, ...values } : row,
+      );
+      setDraft({
+        ...draft,
+        version,
+        items,
+        totalAmount: reimbursementAmount(items).total,
+      });
+      setForm({
+        ...form,
+        items: form.items.map((row) =>
+          row.id === itemId ? { ...row, ...values } : row,
+        ),
+      });
+      setFiles(
+        files.map((f) =>
+          f.id === file.id
+            ? { ...f, receiptNumber: confirmed.receiptNumber }
+            : f,
+        ),
+      );
+      setReview(null);
+      setMessage("已保存核对后的日期、金额和票据号码。其他修改仍需保存草稿。");
+    });
   }
   function focusField(name: string) {
     const target = document.getElementById(name);
@@ -847,7 +924,8 @@ export function ReimbursementEditor({
               )}
             </div>
             <p className="hint">
-              号码随本次上传保存；号码或归属填错时请删除后重新上传。上传和删除票据不会保存表单修改。
+              上传图片后可识别并核对。PDF
+              请手动填写。票据归属有误时请删除后重新上传。
             </p>
             {draft &&
               form.items
@@ -863,7 +941,21 @@ export function ReimbursementEditor({
                       .map((file) => (
                         <div key={file.id} className="reimbursement-receipt">
                           <p className="hint">
-                            票据号码：{file.receiptNumber || "未填写"}
+                            <span>
+                              票据号码：{file.receiptNumber || "未填写"}
+                            </span>
+                            {file.mimeType !== "application/pdf" && (
+                              <button
+                                type="button"
+                                className="text-button"
+                                onClick={() => recognize(file)}
+                                disabled={busy || blocked}
+                              >
+                                {reading === file.id
+                                  ? "正在识别…"
+                                  : "识别并核对"}
+                              </button>
+                            )}
                           </p>
                           <AttachmentItems
                             appId={draft.id}
@@ -911,6 +1003,24 @@ export function ReimbursementEditor({
           </section>
         </fieldset>
       </form>
+      {draft && review && reviewIndex >= 0 && !blocked && (
+        <ReceiptReview
+          key={review.result.attemptId}
+          review={review}
+          version={draft.version}
+          line={reviewIndex + 1}
+          current={{
+            expenseDate: form.items[reviewIndex].expenseDate ?? "",
+            amount: form.items[reviewIndex].amount ?? "",
+            receiptNumber: review.file.receiptNumber,
+          }}
+          close={() => setReview(null)}
+          retry={() => recognize(review.file)}
+          confirm={confirmReceipt}
+          busy={busy}
+          error={error}
+        />
+      )}
       {confirm && (
         <TravelDialog
           title={

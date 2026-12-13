@@ -1,5 +1,10 @@
 import { chooseFile, write } from "../draft";
-import { active, api, message, preview, upload } from "../api";
+import type {
+  Recognition,
+  ReceiptFields,
+  ReceiptConfirmation,
+} from "../../../src/lib/receipt-ocr";
+import { active, api, download, message, preview, upload } from "../api";
 import { ask, categoryNames, validId } from "../ui";
 import {
   categories,
@@ -12,11 +17,21 @@ import {
   type FileRecord,
 } from "../expense";
 
+type Review = {
+  index: number;
+  fileIndex: number;
+  image: string;
+  url: string;
+  result: Recognition;
+  fields: ReceiptFields;
+};
 const path = "reimbursement-drafts";
 type Tap = WechatMiniprogram.TouchEvent;
 Page({
   data: {
     form: empty(),
+    review: null as Review | null,
+    reading: "",
     busy: false,
     blocked: false,
     error: "",
@@ -189,6 +204,78 @@ Page({
         ["form.items[" + i + "].number"]: "",
         count: this.data.count + 1,
       });
+    });
+  },
+  async recognize(e: Tap) {
+    const { busy, blocked, form } = this.data;
+    if (busy || blocked) return;
+    const index = Number(e.currentTarget.dataset.index);
+    const fileIndex = Number(e.currentTarget.dataset.file);
+    const row = form.items[index];
+    const file = row.files[fileIndex];
+    const url = path + "/" + form.id + "/attachments/" + file.id;
+    this.setData({ busy: true, reading: file.id, error: "" });
+    try {
+      const image = await download(url + "/content");
+      const result = await api<Recognition>(url + "/ocr", "POST", {
+        version: form.version,
+      });
+      const fields = {
+        expenseDate: row.expenseDate || "",
+        amount: row.amount || "",
+        receiptNumber: file.receiptNumber,
+        ...result.candidates,
+      };
+      this.setData({
+        review: { index, fileIndex, image, url, result, fields },
+      });
+      wx.setNavigationBarTitle({ title: "核对票据" });
+      wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    } catch (e) {
+      wx.showModal({
+        title: "暂时无法识别",
+        content: message(e) + "。可返回手动填写费用。",
+        showCancel: false,
+      });
+    } finally {
+      this.setData({ busy: false, reading: "" });
+    }
+  },
+  reviewField(e: WechatMiniprogram.Input | WechatMiniprogram.PickerChange) {
+    this.setData({
+      ["review.fields." + e.currentTarget.dataset.key]: e.detail.value,
+      error: "",
+    });
+  },
+  enlarge() {
+    if (this.data.review) wx.previewImage({ urls: [this.data.review.image] });
+  },
+  closeReview() {
+    this.setData({ review: null, error: "" });
+    wx.setNavigationBarTitle({ title: "报销申请" });
+  },
+  confirmReceipt() {
+    return this.write(async () => {
+      const { review, form } = this.data;
+      if (!review) return;
+      const { index, fileIndex, fields, result, url } = review;
+      if (!fields.expenseDate || !fields.amount)
+        throw Error("请核对费用日期和金额");
+      const { version, confirmed } = await api<ReceiptConfirmation>(
+        url + "/ocr",
+        "PUT",
+        { version: form.version, attemptId: result.attemptId, ...fields },
+      );
+      const prefix = "form.items[" + index + "]";
+      this.setData({
+        "form.version": version,
+        [prefix + ".expenseDate"]: confirmed.expenseDate,
+        [prefix + ".amount"]: confirmed.amount,
+        [prefix + ".files[" + fileIndex + "].receiptNumber"]:
+          confirmed.receiptNumber,
+      });
+      this.closeReview();
+      wx.showToast({ title: "已确认并填入" });
     });
   },
   removeFile(e: Tap) {

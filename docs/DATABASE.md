@@ -260,3 +260,7 @@ route_snapshot新增固定报销内容：必要linkedApplications摘要、独立
 统计事务先组织72002共享锁及会话/有效部门检查，部门范围按锁后当前department_head/departmentId决定。所有业务数量/当前状态/NUMERIC金额和本人实际待办共用单SQL快照，不取申请行锁；部门按applications保存的部门而非用户现部门。金额按单先聚合，避免明细/来源/任务连接倍增，多单总额不收窄回14位。未知金额显式返回null/缺失单数。
 
 017开发库追加、20张业务表行数/全行摘要前后比较及重复迁移结果见STATUS.md；不重置/seed。测试与HTTP串行使用approval_test及隔离目录，数据库/附件仍需配对备份。本阶段不实现自定义流程或额外财务/公司统计授权。
+
+## 019 报销票据识别
+
+`ocr_results.attachment_id` 为附件外键及主键，随附件删除级联清理。每张票据保存最近的 attempt_id、status、recognized_data，另存最后一次人工确认的 confirmed_data 和 confirmed_at。识别状态描述最近一次尝试，因此重试失败与历史确认值可以并存。没有保存识别全文或额外原图。原上传记录及其不可变触发器保持不变，确认的有效号码独立读取。详见[票据 OCR](RECEIPT_OCR.md)。

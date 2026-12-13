@@ -607,3 +607,18 @@ Cookie/Bearer和no-store沿既有约定；匿名/失效/停用401，待确认/�
 - `/api/custom-templates` 支持 GET 查询模板和 POST 创建模板。对 `/{id}` 使用 GET 查看详情、PUT 发布新版本、PATCH 启用或停用模板。
 - `/api/custom-applications` 支持 GET 查询申请和 POST 创建草稿。对 `/{id}` 使用 GET 查看详情、PUT 更新草稿、DELETE 删除草稿。POST 的 `action` 可选 `submit`、`approve`、`reject`、`withdraw` 或 `resubmit`。
 - `/api/custom-applications/{id}/attachments` 支持 GET 列表和 POST 上传。对 `/{attachmentId}` 使用 GET 读取或 DELETE 删除附件。
+
+## S07 报销草稿票据 OCR
+
+`/api/reimbursement-drafts/:id/attachments/:attachmentId/ocr` 使用现有 Cookie 同源校验或移动 Bearer 身份。两个方法均接收严格 JSON 对象，不接受查询参数。只允许处于有效状态的草稿申请人处理本单已绑定费用的 JPEG 或 PNG。路径参数均为 UUID。
+
+| 方法 | 请求                                                         | 成功响应的 data                          |
+| ---- | ------------------------------------------------------------ | ---------------------------------------- |
+| POST | `{ version }`                                                | 200，`{ attemptId, status, candidates }` |
+| PUT  | `{ version, attemptId, expenseDate, amount, receiptNumber }` | 200，`{ version, itemId, confirmed }`    |
+
+POST 在授权和原件校验后释放数据库连接，再调用本地 Tesseract。保存候选值前复验申请人、草稿、附件和版本。仅返回候选字段，可能包含部分 `expenseDate`、`amount`、`receiptNumber`。有候选值时为 `recognized`，无结果时为 `failed` 和空对象，可通过同一 PUT 手填确认。识别不会增加申请版本。重新识别会使该票据旧的 attemptId 失效，保留上一次确认值。
+
+PUT 只接受服务端本次返回的 attemptId。费用日期须为真实的 YYYY-MM-DD，金额为正十进制字符串，最多 12 位整数和 2 位小数，号码沿用上传规则，可传空字符串。服务端从附件确定费用行并重验原文件、整单金额上限。事务内保存确认值、日期、金额和确认时间，申请版本加一。返回的 confirmed 包含规范化后的三个字段。票据只读接口和提交时的证据快照优先采用已确认号码，未确认时取原始上传号码。普通手填和原提交校验保持不变。
+
+输入错误 400。身份、权限和不存在沿用草稿接口。PDF 返回 415。过期或已使用的识别结果返回 409 OCR_STALE，需重新识别。草稿状态和版本冲突返回 409 NOT_DRAFT 或 VERSION_CONFLICT，须先重读。确认写入结果不明时不得自动重放。

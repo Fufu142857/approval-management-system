@@ -34,6 +34,8 @@ import {
   reimbursementAttachmentContentHandler as contentHandler,
 } from "../src/server/reimbursement-attachment-handlers";
 import { getReimbursementAttachmentContent } from "../src/server/reimbursement-attachments";
+import { receiptOcrHandler } from "../src/server/receipt-ocr";
+import { extractReceipt } from "../src/lib/receipt-ocr";
 const origin = "http://localhost:3000";
 const storage = resolve("tmp/attachments-vitest-test");
 const people: Record<string, { id: string; token: string }> = {};
@@ -811,4 +813,71 @@ test("版本上限拒绝上传和单件删除，整单删除仍可回收；无�
   expect(await files()).toHaveLength(1);
   await deleteReimbursementDraft(people.owner.token, app.id, 2147483647);
   expect(await files()).toEqual([]);
+});
+
+test("票据候选保留前导零，优先取价税合计，不推测明细金额", () => {
+  expect(
+    extractReceipt(
+      "发票号码：00123456\n开票日期 2024年2月29日\n金额 1,000.00\n价税合计（小写）￥1,060.00",
+    ),
+  ).toEqual({
+    receiptNumber: "00123456",
+    expenseDate: "2024-02-29",
+    amount: "1060.00",
+  });
+  expect(extractReceipt("2026-02-29\n单价 100.00\nTOTAL -30.00")).toEqual({});
+});
+
+test("空白票据允许手填，校验归属和版本，确认与删除不改上传记录", async () => {
+  const app = await draft();
+  const { attachment, version } = await uploaded(app);
+  const ocr = (method: string, body: object, token = people.owner.token) =>
+    receiptOcrHandler(
+      request(method, JSON.stringify(body), token, {
+        "Content-Type": "application/json",
+      }),
+      { params: Promise.resolve({ id: app.id, attachmentId: attachment.id }) },
+    );
+  expect((await ocr("POST", { version }, people.admin.token)).status).toBe(404);
+  const { data: scan } = await (await ocr("POST", { version })).json();
+  expect(scan).toMatchObject({ status: "failed", candidates: {} });
+  const manual = {
+    version,
+    attemptId: scan.attemptId,
+    amount: "38.50",
+    expenseDate: "2026-12-13",
+    receiptNumber: "TEST-07",
+  };
+  expect((await ocr("PUT", { ...manual, amount: "0" })).status).toBe(400);
+  expect(
+    (await ocr("PUT", { ...manual, amount: "999999999999.99" })).status,
+  ).toBe(400);
+  expect(
+    (await getReimbursementDraft(people.owner.token, app.id)).totalAmount,
+  ).toBe("200.00");
+  expect((await ocr("PUT", manual)).status).toBe(200);
+  expect((await ocr("PUT", manual)).status).toBe(409);
+  expect(
+    (await getReimbursementDraft(people.owner.token, app.id)).totalAmount,
+  ).toBe("138.50");
+  expect((await (await list(app.id)).json()).data.items[0].receiptNumber).toBe(
+    "TEST-07",
+  );
+  expect(
+    (
+      await database().query(
+        "SELECT receipt_number FROM attachments WHERE id=$1",
+        [attachment.id],
+      )
+    ).rows[0].receipt_number,
+  ).toBe(attachment.receiptNumber);
+  expect((await remove(app.id, attachment.id, version + 1)).status).toBe(200);
+  expect(
+    (
+      await database().query(
+        "SELECT 1 FROM ocr_results WHERE attachment_id=$1",
+        [attachment.id],
+      )
+    ).rowCount,
+  ).toBe(0);
 });

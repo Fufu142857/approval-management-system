@@ -1,5 +1,32 @@
 <view class="page withbar">
   <view wx:if="{{error}}" class="error">{{error}}</view>
+  <block wx:if="{{review && !blocked}}">
+    <view class="card">
+      <image class="receipt-image" src="{{review.image}}" mode="aspectFit" bindtap="enlarge"/>
+      <view class="sub">费用 {{review.index+1}} · 点击原图放大核对</view>
+    </view>
+    <view class="card">
+      <view class="row">
+        <text class="title">{{review.result.status==='failed'?'手动录入':'识别结果'}}</text>
+        <button class="small" disabled="{{busy}}" loading="{{reading}}" data-index="{{review.index}}" data-file="{{review.fileIndex}}" bindtap="recognize">重新识别</button>
+      </view>
+      <view class="sub">{{review.result.status==='failed'?'未识别出可用字段，请对照原图手动填写。':'请逐项核对。未识别的字段保留原值。'}}</view>
+      <view class="label">费用日期 <text class="required">*</text></view>
+      <picker mode="date" disabled="{{busy}}" value="{{review.fields.expenseDate}}" data-key="expenseDate" bindchange="reviewField">
+        <view class="row select">{{review.fields.expenseDate || '请选择日期'}}<text>›</text></view>
+      </picker>
+      <view class="label">金额 <text class="required">*</text></view>
+      <view class="row select">¥<input type="digit" disabled="{{busy}}" value="{{review.fields.amount}}" data-key="amount" bindinput="reviewField" maxlength="15" placeholder="请填写金额"/>元</view>
+      <view class="label">票据号码</view>
+      <input disabled="{{busy}}" value="{{review.fields.receiptNumber}}" data-key="receiptNumber" bindinput="reviewField" maxlength="100" placeholder="选填"/>
+      <view class="sub gap">确认后将替换并保存费用 {{review.index+1}} 的日期、金额和本张票据号码。其他修改仍需保存草稿。</view>
+    </view>
+    <view class="row bar">
+      <button disabled="{{busy}}" bindtap="closeReview">返回表单</button>
+      <button class="primary" disabled="{{busy}}" bindtap="confirmReceipt">确认并填入</button>
+    </view>
+  </block>
+  <block wx:else>
   <navigator wx:if="{{blocked}}" class="card" open-type="switchTab" url="/pages/mine">返回我的报销 ›</navigator>
   <view class="card">
     <view class="row"><text class="strong">关联申请</text><text class="sub">{{form.links.length}} / 20</text></view>
@@ -43,6 +70,7 @@
       <view class="row"><text class="strong">票据附件 <text class="required">*</text></text><text class="muted">全单 {{count}} / 9</text></view>
       <view wx:for="{{row.files}}" wx:for-item="file" wx:for-index="fileIndex" wx:key="id" class="line row">
         <view class="grow" bindtap="preview" data-id="{{file.id}}" data-pdf="{{file.mimeType==='application/pdf'}}">{{file.originalName}}<view class="sub">查看票据　{{file.receiptNumber}}</view></view>
+        <button wx:if="{{file.mimeType!=='application/pdf'}}" class="small" data-index="{{index}}" data-file="{{fileIndex}}" bindtap="recognize" disabled="{{busy || blocked}}">{{reading===file.id?'识别中':'识别'}}</button>
         <button class="small" bindtap="removeFile" data-id="{{file.id}}" data-index="{{index}}" disabled="{{busy}}">删除</button>
       </view>
       <block wx:if="{{!row.noReceipt && count<9}}">
@@ -63,4 +91,5 @@
     <button disabled="{{busy || blocked}}" bindtap="save">保存草稿</button>
     <button class="primary" disabled="{{busy || blocked}}" loading="{{busy}}" bindtap="submit">提交申请</button>
   </view>
+  </block>
 </view>
