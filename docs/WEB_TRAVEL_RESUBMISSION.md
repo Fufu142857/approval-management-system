@@ -27,4 +27,4 @@
 
 14 项新增数据库/接口测试在 tests/travel-resubmission.test.ts，涵盖五状态边界、身份与来源校验、并发复用、字段精度/原附件与历史保留、修改重提、删除重建/连续链、数据库约束、失败回滚、当前部门与新旧审批权限及重复迁移。scripts/smoke-identity.mjs 增加真实 HTTP 复制/修改/提交/重启关联保留。三组浏览器场景覆盖确认取消、附件说明、编辑提交与双向关联、双窗口复用、响应丢失回查和删除后重建，截图放忽略的 tmp/screenshots/resubmission-*.png。
 
-准确通过数量、开发库迁移核对与未覆盖项见 STATUS.md / DEVELOPMENT_LOG.md。到 S5 仍停止全部项目代码修改，文字交棒给用户。
+准确通过数量、开发库迁移核对与未覆盖项见 STATUS.md / DEVELOPMENT_LOG.md。

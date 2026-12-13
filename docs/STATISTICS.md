@@ -47,4 +47,4 @@ approvedAmount仅汇总当前approved：travel取冻结后不可编辑的travel_
 
 HTTP验收与现有列表/详情独立比对数量、状态、批准金额和实际待办，检查Cookie/Bearer、越权/非法参数和Web进程重启前后结果。专项18/18、完整379/379（24文件）和生产HTTP/Web重启已通过；开发库017追加前后20张业务表内容摘要不变，重复迁移不变。完整过程见STATUS.md和DEVELOPMENT_LOG.md。测试只用approval_test和隔离附件，开发库不重置/seed。
 
-S4s当时仅后端；S4t已查看设计并接入统计页/图表，浏览器与截图验收见WEB_STATISTICS.md，工作台仍未开放。依赖保持用户指定版本，到S5仍停止整个项目代码修改。
+S4s当时仅后端；S4t已查看设计并接入统计页/图表，浏览器与截图验收见WEB_STATISTICS.md，工作台仍未开放。依赖保持用户指定版本。

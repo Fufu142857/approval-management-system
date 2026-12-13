@@ -1,6 +1,6 @@
 # 身份、组织与固定差旅 HTTP 接口
 
-S2b 身份接口由 S2c Web 页面接入；S3a 提供差旅草稿，S3b 提供固定差旅提交与提交后详情。S3c 增加通过/驳回/撤回操作与已办详情权限；S3d 增加本人通知列表/详情/未读数/已读接口；S3e 增加受控差旅附件接口；S3f 已接入差旅草稿/附件/提交与只读详情页面（见 WEB_TRAVEL.md），S3g 新增本人全状态申请与待办/已办列表 API；S3h 已接入这些列表及审批/撤回页面（见 WEB_TRAVEL_APPROVAL.md）；S3i 已接入通知页面与前台轮询（见 WEB_NOTIFICATIONS.md），S3j 新增固定差旅复制重提 GET/POST（见本文末节）；S4a 新增固定采购草稿 CRUD，S4b 新增采购报价附件（见本文末节）；尚无自定义流程接口。验收状态见 [STATUS.md](STATUS.md)，身份页面与浏览器验证见 [WEB_IDENTITY.md](WEB_IDENTITY.md)。除附件内容成功返回二进制外，其余成功响应为 `{ "data": ... }`，错误为 `{ "error": { "code", "message", "fieldErrors"? } }`；全部响应禁止缓存。
+S2b 身份接口由 S2c Web 页面接入；S3a 提供差旅草稿，S3b 提供固定差旅提交与提交后详情。S3c 增加通过/驳回/撤回操作与已办详情权限；S3d 增加本人通知列表/详情/未读数/已读接口；S3e 增加受控差旅附件接口；S3f 已接入差旅草稿/附件/提交与只读详情页面（见 WEB_TRAVEL.md），S3g 新增本人全状态申请与待办/已办列表 API；S3h 已接入这些列表及审批/撤回页面（见 WEB_TRAVEL_APPROVAL.md）；S3i 已接入通知页面与前台轮询（见 WEB_NOTIFICATIONS.md），S3j 新增固定差旅复制重提 GET/POST（见本文末节）；S4a 新增固定采购草稿 CRUD，S4b 新增采购报价附件（见本文末节）；S05 自定义流程接口见[自定义审批](#自定义审批)。验收状态见 [STATUS.md](STATUS.md)，身份页面与浏览器验证见 [WEB_IDENTITY.md](WEB_IDENTITY.md)。除附件内容成功返回二进制外，其余成功响应为 `{ "data": ... }`，错误为 `{ "error": { "code", "message", "fieldErrors"? } }`；全部响应禁止缓存。
 
 ## 会话与请求约定
 
@@ -195,7 +195,7 @@ Attachment：`id, appId, uploaderId, originalName, mimeType, sizeBytes, sha256, 
 
 新增错误：400 EMPTY_ATTACHMENT / INVALID_MULTIPART；413 ATTACHMENT_TOO_LARGE / ATTACHMENT_QUOTA_EXCEEDED / PAYLOAD_TOO_LARGE；415 UNSUPPORTED_ATTACHMENT / ATTACHMENT_TYPE_MISMATCH / INVALID_ATTACHMENT / UNSUPPORTED_MEDIA_TYPE；409 ATTACHMENT_UNAVAILABLE。文件名/UUID/版本校验沿用 400 VALIDATION_ERROR；存储或数据库内部错误返回 500 INTERNAL_ERROR，不泄露物理路径。私有目录、事务补偿与 `attachments:gc` 见 DATABASE.md。
 
-源码：`src/lib/attachments.ts` 定义类型/限制，`src/server/attachment-handlers.ts` 处理 HTTP，`src/server/travel-attachments.ts` 负责资源授权/事务，`attachment-validation.ts` 负责格式解析，`attachment-storage.ts` 负责私有文件与回收。真实服务签名见 HUMAN_HANDOFF.md；`tests/attachments.test.ts` 为本阶段验收，HTTP 脚本验证真实 multipart、下载与重启。解析参数依据 [sharp 构造器](https://sharp.pixelplumbing.com/api-constructor/) 和 [pdf-lib PDFDocument.load](https://pdf-lib.js.org/docs/api/classes/pdfdocument#load)。
+源码：`src/lib/attachments.ts` 定义类型/限制，`src/server/attachment-handlers.ts` 处理 HTTP，`src/server/travel-attachments.ts` 负责资源授权/事务，`attachment-validation.ts` 负责格式解析，`attachment-storage.ts` 负责私有文件与回收。真实服务签名见 src/server/travel-attachments.ts；`tests/attachments.test.ts` 为本阶段验收，HTTP 脚本验证真实 multipart、下载与重启。解析参数依据 [sharp 构造器](https://sharp.pixelplumbing.com/api-constructor/) 和 [pdf-lib PDFDocument.load](https://pdf-lib.js.org/docs/api/classes/pdfdocument#load)。
 
 ## S3g 固定差旅申请与任务列表
 
@@ -535,7 +535,7 @@ ReimbursementRecord扩展草稿详情的status为五种状态、submittedAt为st
 
 详情与提交后票据仅本人或activatedAt非空的实际任务人员可读，未来blocked财务、管理员、新任负责人无特权。先持申请共享锁再重验授权；不存在、draft、无权访问统一404，身份检查同旧接口。附件响应及完整性校验沿用S4k，提交后没有上传/删除端点。通知target.type新增reimbursement，apiPath指向上述详情API；S4p通知Web已给差旅/采购/报销固定详情生成链接。报销审批动作已由S4m实现，见下节；列表后端已由S4n实现，S4o/S4p已接草稿/提交详情，S4q已接列表审批UI。
 
-服务在src/server/reimbursement-submission.ts，固定字段校验在src/lib/reimbursement-submission.ts、持久文件校验在src/server/reimbursement-submission-validation.ts，权限在reimbursement-access.ts。真实签名/锁责任见HUMAN_HANDOFF.md；无新迁移，沿用014。详情缺少实例404 NOT_FOUND，关联快照缺失409 SNAPSHOT_INCOMPLETE；不能回退为未经授权的实时源数据。
+服务在src/server/reimbursement-submission.ts，固定字段校验在src/lib/reimbursement-submission.ts、持久文件校验在src/server/reimbursement-submission-validation.ts，权限在reimbursement-access.ts。真实签名/锁责任见 REIMBURSEMENT_SUBMISSION.md；无新迁移，沿用014。详情缺少实例404 NOT_FOUND，关联快照缺失409 SNAPSHOT_INCOMPLETE；不能回退为未经授权的实时源数据。
 
 ## S4m 固定报销审批动作
 
@@ -554,7 +554,7 @@ approve 沿提交时固定部门→财务快照执行：首步激活原财务，
 
 新待办通知下一实际人员，通过/驳回通知申请人，撤回通知申请人及曾激活人员并按人去重。未激活财务无撤回通知/正文/票据权限；已激活人员在有效身份下保留终态历史读取权。通知target/task展示当前状态，已读标记不受动作影响。失败或响应丢失先GET核对，不自动重放；重复操作不追加日志或通知。
 
-类型/schema在src/lib/reimbursement-actions.ts，事务服务在src/server/reimbursement-actions.ts，HTTP边界在reimbursement-action-handlers.ts，详细锁与调用责任见HUMAN_HANDOFF.md。本阶段无新迁移，仍014；S4n已补列表，尚无报销审批页面或复制重提。
+类型/schema在src/lib/reimbursement-actions.ts，事务服务在src/server/reimbursement-actions.ts，HTTP边界在reimbursement-action-handlers.ts，详细锁与调用责任见 REIMBURSEMENT_ACTIONS.md。本阶段无新迁移，仍014；S4n已补列表，尚无报销审批页面或复制重提。
 
 ## S4n 固定报销列表
 
@@ -600,4 +600,10 @@ personal仅本人申请；department仅有效department_head当前所属部门�
 
 统一按submitted_at的上海日期首尾包含，草稿始终排除；不按创建、费用、批准或任务激活时间。状态是查询时当前状态，重提提交后独立计数。approvedAmount为各类型当前approved的精确两位小数字符串：采购明细总额、差旅预算、报销费用总额各自合计；没有通过记录为"0.00"，缺失金额的异常记录使该类型金额为null并增加approvedAmountMissingCount，不伪装成零或部分金额。数据、金额与待办同一SQL快照，查询不写入或标已读；跨请求可能变化。
 
-Cookie/Bearer和no-store沿既有约定；匿名/失效/停用401，待确认/无效部门403，组织锁后重验身份与角色。实现及真实签名见STATISTICS.md/HUMAN_HANDOFF.md。新增017索引；S4t已接入/statistics页面、URL筛选与状态图，Web说明见WEB_STATISTICS.md；接口契约未变。
+Cookie/Bearer和no-store沿既有约定；匿名/失效/停用401，待确认/无效部门403，组织锁后重验身份与角色。实现及真实签名见STATISTICS.md。新增017索引；S4t已接入/statistics页面、URL筛选与状态图，Web说明见WEB_STATISTICS.md；接口契约未变。
+
+## 自定义审批
+
+- `/api/custom-templates` 支持 GET 查询模板和 POST 创建模板。对 `/{id}` 使用 GET 查看详情、PUT 发布新版本、PATCH 启用或停用模板。
+- `/api/custom-applications` 支持 GET 查询申请和 POST 创建草稿。对 `/{id}` 使用 GET 查看详情、PUT 更新草稿、DELETE 删除草稿。POST 的 `action` 可选 `submit`、`approve`、`reject`、`withdraw` 或 `resubmit`。
+- `/api/custom-applications/{id}/attachments` 支持 GET 列表和 POST 上传。对 `/{attachmentId}` 使用 GET 读取或 DELETE 删除附件。

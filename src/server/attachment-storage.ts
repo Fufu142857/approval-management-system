@@ -127,7 +127,9 @@ export async function collectAttachmentGarbage() {
     const live = new Set(
       (
         await client.query<{ storageKey: string }>(
-          'SELECT storage_key::text AS "storageKey" FROM attachments',
+          `SELECT storage_key::text AS "storageKey" FROM attachments
+           UNION
+           SELECT file_path::text AS "storageKey" FROM custom_attachment`,
         )
       ).rows.map((r) => r.storageKey),
     );

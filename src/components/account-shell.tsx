@@ -68,15 +68,16 @@ export function AccountShell({
   const notifications =
     pathname === "/notifications" || pathname.startsWith("/notifications/");
   const admin = user.status === "active" && user.roles.includes("system_admin");
-  // TODO(S5-人工): 人工页面/API完成后，接入模板管理与自定义申请/待办入口，并补本组件对应的路由、标题、选中状态和管理权限显示。
   const futureLinks: { label: string; icon: IconName }[] = [
     { label: "工作台", icon: "home" },
     { label: "我的申请", icon: "document" },
+    { label: "自定义审批", icon: "document" },
     { label: "我的待办", icon: "task" },
     { label: "通知中心", icon: "bell" },
     { label: "查询统计", icon: "chart" },
   ];
   const management = pathname.startsWith("/admin/");
+  const custom = pathname.startsWith("/custom/");
   const reimbursement = pathname.startsWith("/reimbursement/");
   const purchase = pathname.startsWith("/purchase/");
   const travel = pathname.startsWith("/travel/");
@@ -87,77 +88,97 @@ export function AccountShell({
   const title =
     pathname === "/statistics"
       ? "查询统计"
-      : reimbursement
-        ? taskList
-          ? "我的待办"
-          : ["/reimbursement/drafts", "/reimbursement/applications"].includes(
-                pathname,
-              )
-            ? "我的申请"
-            : pathname.startsWith("/reimbursement/applications/")
-              ? "报销申请详情"
-              : "报销申请"
-        : purchase
+      : custom
+        ? pathname === "/custom/new"
+          ? "发起自定义审批"
+          : pathname === "/custom/applications"
+            ? "自定义审批"
+            : "自定义审批详情"
+        : reimbursement
           ? taskList
             ? "我的待办"
-            : ["/purchase/drafts", "/purchase/applications"].includes(pathname)
+            : ["/reimbursement/drafts", "/reimbursement/applications"].includes(
+                  pathname,
+                )
               ? "我的申请"
-              : pathname.startsWith("/purchase/applications/")
-                ? "采购申请详情"
-                : "采购申请"
-          : notifications
-            ? pathname === "/notifications"
-              ? "通知中心"
-              : "通知详情"
-            : taskList
+              : pathname.startsWith("/reimbursement/applications/")
+                ? "报销申请详情"
+                : "报销申请"
+          : purchase
+            ? taskList
               ? "我的待办"
-              : travel
-                ? ["/travel/drafts", "/travel/applications"].includes(pathname)
-                  ? "我的申请"
-                  : pathname.startsWith("/travel/applications/")
-                    ? "差旅申请详情"
-                    : "差旅申请"
-                : pathname === "/admin/users"
-                  ? "用户管理"
-                  : pathname === "/admin/audit"
-                    ? "操作审计"
-                    : "个人信息";
+              : ["/purchase/drafts", "/purchase/applications"].includes(
+                    pathname,
+                  )
+                ? "我的申请"
+                : pathname.startsWith("/purchase/applications/")
+                  ? "采购申请详情"
+                  : "采购申请"
+            : notifications
+              ? pathname === "/notifications"
+                ? "通知中心"
+                : "通知详情"
+              : taskList
+                ? "我的待办"
+                : travel
+                  ? ["/travel/drafts", "/travel/applications"].includes(
+                      pathname,
+                    )
+                    ? "我的申请"
+                    : pathname.startsWith("/travel/applications/")
+                      ? "差旅申请详情"
+                      : "差旅申请"
+                  : pathname === "/admin/users"
+                    ? "用户管理"
+                    : pathname === "/admin/templates"
+                      ? "模板管理"
+                      : pathname === "/admin/audit"
+                        ? "操作审计"
+                        : "个人信息";
   const subtitle =
     pathname === "/statistics"
       ? "查看申请状态、本人待办与分类金额"
-      : reimbursement
-        ? taskList
-          ? "处理报销审批任务，查看已办记录"
-          : ["/reimbursement/drafts", "/reimbursement/applications"].includes(
-                pathname,
-              )
-            ? "查询本人报销申请，管理草稿与审批进度"
-            : pathname.startsWith("/reimbursement/applications/")
-              ? "查看费用、关联来源、票据与审批记录"
-              : "填写费用、关联已批申请并提交报销"
-        : purchase
+      : custom
+        ? "发起动态模板审批、处理自定义待办与查看流转记录"
+        : reimbursement
           ? taskList
-            ? "处理采购审批任务，查看已办记录"
-            : ["/purchase/drafts", "/purchase/applications"].includes(pathname)
-              ? "查询本人采购申请，管理草稿与审批进度"
-              : pathname.startsWith("/purchase/applications/")
-                ? "查看采购内容、审批进度与历史记录"
-                : "填写采购信息，提交后进入审批流程"
-          : notifications
-            ? "查看待办与审批结果，管理阅读状态"
-            : taskList
-              ? "处理当前审批任务，查看已办记录"
-              : travel
-                ? ["/travel/drafts", "/travel/applications"].includes(pathname)
-                  ? "查询本人申请，管理草稿与审批进度"
-                  : pathname.startsWith("/travel/applications/")
-                    ? "查看申请内容、审批进度与历史记录"
-                    : "填写差旅信息，提交后进入审批流程"
-                : pathname === "/admin/users"
-                  ? "维护用户的部门归属与角色权限"
-                  : pathname === "/admin/audit"
-                    ? "查看授权与配置变更记录"
-                    : "查看个人资料、部门与角色权限";
+            ? "处理报销审批任务，查看已办记录"
+            : ["/reimbursement/drafts", "/reimbursement/applications"].includes(
+                  pathname,
+                )
+              ? "查询本人报销申请，管理草稿与审批进度"
+              : pathname.startsWith("/reimbursement/applications/")
+                ? "查看费用、关联来源、票据与审批记录"
+                : "填写费用、关联已批申请并提交报销"
+          : purchase
+            ? taskList
+              ? "处理采购审批任务，查看已办记录"
+              : ["/purchase/drafts", "/purchase/applications"].includes(
+                    pathname,
+                  )
+                ? "查询本人采购申请，管理草稿与审批进度"
+                : pathname.startsWith("/purchase/applications/")
+                  ? "查看采购内容、审批进度与历史记录"
+                  : "填写采购信息，提交后进入审批流程"
+            : notifications
+              ? "查看待办与审批结果，管理阅读状态"
+              : taskList
+                ? "处理当前审批任务，查看已办记录"
+                : travel
+                  ? ["/travel/drafts", "/travel/applications"].includes(
+                      pathname,
+                    )
+                    ? "查询本人申请，管理草稿与审批进度"
+                    : pathname.startsWith("/travel/applications/")
+                      ? "查看申请内容、审批进度与历史记录"
+                      : "填写差旅信息，提交后进入审批流程"
+                  : pathname === "/admin/users"
+                    ? "维护用户的部门归属与角色权限"
+                    : pathname === "/admin/templates"
+                      ? "配置自定义审批模板、动态字段、顺序节点与版本"
+                      : pathname === "/admin/audit"
+                        ? "查看授权与配置变更记录"
+                        : "查看个人资料、部门与角色权限";
   return (
     <NotificationContext
       value={{ enabled: notificationsEnabled, refreshCount: unread.refresh }}
@@ -173,39 +194,48 @@ export function AccountShell({
           </Link>
           <nav aria-label="主导航">
             {futureLinks.map((link) =>
-              ["我的申请", "我的待办", "通知中心", "查询统计"].includes(
-                link.label,
-              ) && user.status === "active" ? (
+              [
+                "我的申请",
+                "自定义审批",
+                "我的待办",
+                "通知中心",
+                "查询统计",
+              ].includes(link.label) && user.status === "active" ? (
                 <Link
                   key={link.label}
                   className="nav-item"
                   href={
                     link.label === "查询统计"
                       ? "/statistics"
-                      : link.label === "我的申请"
-                        ? reimbursement
-                          ? "/reimbursement/applications"
-                          : purchase
-                            ? "/purchase/applications"
-                            : "/travel/applications"
-                        : link.label === "我的待办"
+                      : link.label === "自定义审批"
+                        ? "/custom/applications"
+                        : link.label === "我的申请"
                           ? reimbursement
-                            ? "/reimbursement/tasks"
+                            ? "/reimbursement/applications"
                             : purchase
-                              ? "/purchase/tasks"
-                              : "/travel/tasks"
-                          : "/notifications"
+                              ? "/purchase/applications"
+                              : "/travel/applications"
+                          : link.label === "我的待办"
+                            ? reimbursement
+                              ? "/reimbursement/tasks"
+                              : purchase
+                                ? "/purchase/tasks"
+                                : "/travel/tasks"
+                            : "/notifications"
                   }
                   prefetch={false}
                   aria-current={
                     (
                       link.label === "查询统计"
                         ? pathname === "/statistics"
-                        : link.label === "通知中心"
-                          ? notifications
-                          : link.label === "我的待办"
-                            ? taskList
-                            : (travel || purchase || reimbursement) && !taskList
+                        : link.label === "自定义审批"
+                          ? custom
+                          : link.label === "通知中心"
+                            ? notifications
+                            : link.label === "我的待办"
+                              ? taskList
+                              : (travel || purchase || reimbursement) &&
+                                !taskList
                     )
                       ? "page"
                       : undefined
@@ -303,6 +333,15 @@ export function AccountShell({
                 aria-current={pathname === "/admin/users" ? "page" : undefined}
               >
                 用户管理
+              </Link>
+              <Link
+                href="/admin/templates"
+                prefetch={false}
+                aria-current={
+                  pathname === "/admin/templates" ? "page" : undefined
+                }
+              >
+                模板管理
               </Link>
               <Link
                 href="/admin/audit"

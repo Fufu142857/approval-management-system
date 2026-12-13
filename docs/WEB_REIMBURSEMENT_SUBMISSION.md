@@ -1,6 +1,6 @@
 # S4p 固定报销提交与只读详情
 
-本阶段接入现有 S4l/S4m 服务，不增加 HTTP 接口或迁移，数据库仍为015。草稿见 WEB_REIMBURSEMENT.md；提交规则见 REIMBURSEMENT_SUBMISSION.md；动作后端见 REIMBURSEMENT_ACTIONS.md。S4q已另行接入报销全状态/任务列表与审批操作页面，见WEB_REIMBURSEMENT_APPROVAL.md，S4r已另行接入复制重提，统计继续分步，到 S5 停止全项目代码修改。
+本阶段接入现有 S4l/S4m 服务，不增加 HTTP 接口或迁移，数据库仍为015。草稿见 WEB_REIMBURSEMENT.md；提交规则见 REIMBURSEMENT_SUBMISSION.md；动作后端见 REIMBURSEMENT_ACTIONS.md。S4q已另行接入报销全状态/任务列表与审批操作页面，见WEB_REIMBURSEMENT_APPROVAL.md，S4r已另行接入复制重提，统计继续分步。
 
 ## 提交与失败恢复
 

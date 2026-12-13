@@ -63,6 +63,6 @@ Playwright 在 127.0.0.1:3101 启动生产服务，并使用测试库、测试�
 - `src/components/use-resource.ts`：查询状态和重试；取消旧请求并匹配查询键，避免切页/筛选时旧结果覆盖当前页面。
 - `src/app/globals.css`：共享表单、提示、布局、表格与移动断点。新页面按 UI_GUIDELINES.md 和外层原型对照，复用公共控件。
 
-S3 从固定差旅业务开始，不在此阶段加入自定义模板、动态字段或可配置流程。相关人工边界见 HUMAN_HANDOFF.md。
+S3 从固定差旅业务开始，不在此阶段加入自定义模板、动态字段或可配置流程。自定义审批流程由本人独立实现。
 
 框架参考：[Next.js cookies](https://nextjs.org/docs/app/api-reference/functions/cookies)、[服务端跳转](https://nextjs.org/docs/app/api-reference/functions/redirect)、[Playwright 测试服务](https://playwright.dev/docs/test-webserver)。

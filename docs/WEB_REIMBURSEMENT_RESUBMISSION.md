@@ -30,4 +30,4 @@
 
 新增四组Chrome场景覆盖确认取消、编辑/重传/提交及双向链接、并发双窗口与旧审批人无入口、响应丢失GET核对、删除重建、读取失败和版本冲突。生产HTTP加入真实复制/编辑/关联/票据重传/新执行与Web重启后新旧详情、来源及文件字节核对。专项22/22、完整361/361项（23文件）、Chrome专项4/4及完整77/77、生产HTTP/Web重启均通过；开发库016追加前后20张业务表行数和内容摘要不变，重复迁移不变。具体过程见STATUS.md和DEVELOPMENT_LOG.md，数据库/浏览器/HTTP串行使用独立approval_test和隔离附件目录。
 
-设计第7页公共框架、第10页报销和申请说明为依据，无独立重提原型，不声称逐像素一致。截图仅存忽略的tmp/screenshots/reimbursement-resubmission-*.png，原PDF和提取图不入Git。Safari/Firefox、真机、公开HTTPS、Docker不在本轮验收范围。依赖按用户决定保持原版本；后续统计单独推进，到S5停止整个项目代码修改。
+设计第7页公共框架、第10页报销和申请说明为依据，无独立重提原型，不声称逐像素一致。截图仅存忽略的tmp/screenshots/reimbursement-resubmission-*.png，原PDF和提取图不入Git。Safari/Firefox、真机、公开HTTPS、Docker不在本轮验收范围。依赖按用户决定保持原版本；后续统计单独推进。

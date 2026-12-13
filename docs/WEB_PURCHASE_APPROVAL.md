@@ -41,4 +41,4 @@
 
 新增 tests/e2e/purchase-approval.spec.ts 八组：两级通过/已办与精确金额；手机驳回/必填/取消；审批与撤回冲突及意见保留；审批响应丢失只读核对；搜索分页/URL/类型切换/错误查询；身份及失效会话；撤回响应丢失/取消不计已办/混合版本保护；同人两节点、写入互斥与实际 taskId/version。测试仅用 approval_test；同人两节点通过既有管理 API 临时调整测试账号，并在 finally 恢复。tests/e2e/business-actor.ts 为采购/差旅审批用例复用有效会话、保持独立浏览器上下文，避免业务场景重复登录触发生产限流；会话仅存 worker 内存，授权变更使其失效后重新登录，不修改认证或限流规则。
 
-先 pnpm build，再 E2E_BROWSER_CHANNEL=chrome pnpm test:e2e。数据库、HTTP 与浏览器测试必须串行，不能使用开发库。本阶段完整 Chrome 46/46、单元/数据库/接口 210/210、生产 HTTP 与 Web 重启回归通过；构建、lint、typecheck、格式及 diff 检查通过。修正过程和未覆盖范围见 STATUS.md 与 DEVELOPMENT_LOG.md。Safari、Firefox、真机、小程序、公开 HTTPS 与 Docker 不在本轮验证范围。S5 到达时停止整个项目代码修改的边界继续有效。
+先 pnpm build，再 E2E_BROWSER_CHANNEL=chrome pnpm test:e2e。数据库、HTTP 与浏览器测试必须串行，不能使用开发库。本阶段完整 Chrome 46/46、单元/数据库/接口 210/210、生产 HTTP 与 Web 重启回归通过；构建、lint、typecheck、格式及 diff 检查通过。修正过程和未覆盖范围见 STATUS.md 与 DEVELOPMENT_LOG.md。Safari、Firefox、真机、小程序、公开 HTTPS 与 Docker 不在本轮验证范围。

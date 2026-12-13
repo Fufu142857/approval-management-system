@@ -578,7 +578,7 @@ test("非法/重复/未知查询严格拒绝，不能注入角色/申请人/状�
   for (const query of [
     "?scope=all",
     "?scope=department&scope=personal",
-    "?type=custom",
+    "?type=__invalid__",
     "?type=travel&type=purchase",
     "?departmentId=no",
     "?departmentId=",

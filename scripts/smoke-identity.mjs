@@ -2777,7 +2777,7 @@ try {
   assert.equal((await call("statistics")).response.status, 401);
   for (const query of [
     "scope=all",
-    "type=custom",
+    "type=__invalid__",
     "type=travel&type=purchase",
     "from=2027-02-29",
     "applicantId=" + id,
