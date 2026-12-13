@@ -56,6 +56,8 @@ S06b 已推送。分支 `stage/s06c-miniprogram-purchase` 从 `a3484ad` 开始�
 
 ## S08 部署与交付验收
 
-`stage/s08-delivery` 从 `bd0f030` 开始。Web 镜像和 Compose 配置已加入。启动时先迁移并幂等初始化，数据库和附件各有独立命名卷。Next.js 和配套 ESLint 配置更新至 16.4.6。本地生产构建和容器初始化入口编译通过。当前 Mac 未安装 Docker，下一步用 Linux runner 验证容器重建并整理交付材料。
+`stage/s08-delivery` 从 `bd0f030` 开始。Web 镜像和 Compose 配置已加入。启动时先迁移并幂等初始化，数据库和附件各有独立命名卷。Next.js 和配套 ESLint 配置更新至 16.4.6。本地生产构建和容器初始化入口编译通过。当前 Mac 未安装 Docker，已在 [Linux 容器验收](https://github.com/Fufu142857/approval-management-system/actions/runs/49079432375) 中验证迁移、登录、OCR 和重建后草稿及原始附件持久化。Vitest 385 项、Chrome 专项 21 项及生产 HTTP 重启测试通过。
+
+参阅[部署说明](DEPLOYMENT.md)、[使用手册](USER_MANUAL.md)和[测试报告](TEST_REPORT.md)。可填写的实验报告与 Web 演示视频仅在本地交付。下一步由本人填写个人资料和开发体会，完成真机联调、移动端自定义审批以及自定义流程验收，提交前按最新版本重新导出材料。
 
 [运行说明](../README.md) · [数据库](DATABASE.md) · [接口](API.md) · [历史开发记录](DEVELOPMENT_LOG.md)

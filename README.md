@@ -1,7 +1,15 @@
 # 企业审批系统 · B/S 课程作业
 
 依据本地外层目录中的作业要求与设计文档分阶段开发。两份 PDF 是隐私资料，不随仓库发布；本地路径为 `../Assignment.pdf` 与 `../Design.pdf`。
-已完成：**S0 仓库与需求基线、S1 工程骨架、S2 用户与组织（数据库、身份接口、Web 页面及公共外观对齐）**。**S3 固定差旅闭环（S3a–S3j），含草稿、附件、审批/撤回、通知与复制重提**也已完成；S4a 固定采购数据模型与草稿后端也已完成；S4b 固定采购报价附件后端与 S4c 固定采购提交/提交后详情已完成；S4d 固定采购通过/驳回/撤回后端已完成；S4e 固定采购申请与任务列表后端已完成；S4f 已接入采购草稿与报价附件页面，S4g 已接入采购提交与提交后只读详情页面，S4h 已接入采购列表与审批操作页面，S4i 已接入采购复制重提，S4j 已实现固定报销草稿后端，S4k 已实现票据附件后端，S4l 已实现报销提交与提交后详情，S4m 已实现报销通过/驳回/本人撤回，S4n 已实现报销申请与任务列表后端，S4o 已实现报销草稿与票据 Web 页面，S4p 已接入报销提交、只读详情与通知跳转，S4q 已接入报销列表与审批操作页面，S4r 已实现固定报销复制重提，S4s 已实现固定业务统计后端，S4t 已接入查询统计页面与状态图，S05 已实现自定义模板和顺序审批，验收范围见 [当前进度](docs/STATUS.md)。S06a–S06c 已接入微信小程序登录、报销、差旅、采购与前台提醒，详见[小程序运行与验收](docs/MINIPROGRAM.md)。S07 已在 Web 与小程序接入[报销票据 OCR 核对与手填](docs/RECEIPT_OCR.md)。移动端自定义申请、真机验收和最终 Docker 部署仍待完成。
+系统提供用户与组织管理、差旅、采购、报销、自定义审批、通知及固定业务统计。微信小程序已接入三类固定业务和前台提醒。Web 和小程序支持[票据识别与人工核对](docs/RECEIPT_OCR.md)。移动端自定义申请和真机联调仍待完成。
+
+## S08 部署与验收
+
+首次运行请按[部署说明](docs/DEPLOYMENT.md)准备 `.env` 并替换两个示例密码，再执行 `docker compose up -d --build --wait --wait-timeout 180`。打开 <http://localhost:3000>，用 `admin` 和配置的初始密码登录。数据库与附件使用独立命名卷。
+
+- [使用手册](docs/USER_MANUAL.md)说明如何配置人员、提交申请和逐级审批。
+- [测试报告](docs/TEST_REPORT.md)列出实测结果、复验命令和未覆盖范围。
+- [小程序运行与验收](docs/MINIPROGRAM.md)说明微信开发者工具配置及联调步骤。
 
 独立远程：[Fufu142857/approval-management-system](https://github.com/Fufu142857/approval-management-system)。
 
@@ -61,7 +69,7 @@ pnpm test:http
 pnpm test:e2e
 ```
 
-测试前按 [数据库说明](docs/DATABASE.md) 设置独立 TEST_DATABASE_URL。`test:http` 和 `test:e2e` 需要先 build，分别在 127.0.0.1:3100/3101 启动临时生产服务并自动关闭；三组测试均可能级联清空测试库身份与业务数据，不要并行运行。首次浏览器测试执行 `pnpm exec playwright install chromium`，或使用本机 Chrome：`E2E_BROWSER_CHANNEL=chrome pnpm test:e2e`。本机原生 PostgreSQL 已验证，Docker 引擎运行验证仍待完成。
+测试前按 [数据库说明](docs/DATABASE.md) 设置独立 TEST_DATABASE_URL。`test:http` 和 `test:e2e` 需要先 build，分别在 127.0.0.1:3100/3101 启动临时生产服务并自动关闭；三组测试均可能级联清空测试库身份与业务数据，不要并行运行。首次浏览器测试执行 `pnpm exec playwright install chromium`，或使用本机 Chrome：`E2E_BROWSER_CHANNEL=chrome pnpm test:e2e`。本机原生 PostgreSQL 与 Linux 上的 Docker Compose 重建均已验证。
 
 ## 开发与署名
 

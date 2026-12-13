@@ -765,7 +765,7 @@ test("草稿多表修改期间金额与版本来自同一 SQL 快照，迁移索
     expect(
       (
         await database().query(
-          "SELECT indexdef FROM pg_indexes WHERE indexname='applications_reimbursement_applicant_created_idx'",
+          "SELECT indexdef FROM pg_indexes WHERE schemaname=current_schema() AND indexname='applications_reimbursement_applicant_created_idx'",
         )
       ).rows[0].indexdef,
     ).toContain("reimbursement");

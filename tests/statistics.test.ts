@@ -729,7 +729,7 @@ test("查询不修改任何业务数据/通知，重复迁移与重建连接保�
   expect(
     (
       await database().query(
-        "SELECT indexname FROM pg_indexes WHERE indexname LIKE 'applications_fixed_%_submitted_idx'",
+        "SELECT indexname FROM pg_indexes WHERE schemaname=current_schema() AND indexname LIKE 'applications_fixed_%_submitted_idx'",
       )
     ).rowCount,
   ).toBe(2);
