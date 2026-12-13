@@ -1,0 +1,112 @@
+<view class="page withbar">
+  <view wx:if="{{blocked}}" class="card">
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <navigator open-type="switchTab" url="/pages/mine">返回我的申请 ›</navigator>
+  </view>
+  <block wx:else>
+    <view class="row section">
+      <text class="title">{{step===1?'采购信息':step===2?'采购明细':'供应商报价'}}</text>
+      <text class="pill">第 {{step}} 步 / 共 3 步</text>
+    </view>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <view wx:if="{{source}}" class="card">由历史申请复制。原报价附件保留在原单，请重新上传所需凭证。</view>
+    <block wx:if="{{step===1}}">
+      <view class="card">
+        <view class="row"><text class="strong">基本信息</text><text class="muted">部门随账号自动带入</text></view>
+        <view class="label">采购标题 <text class="required">*</text></view>
+          <input disabled="{{busy}}" data-key="title" bindinput="field" value="{{form.title}}" placeholder="例如，办公设备采购" maxlength="200"/>
+        <view class="label">采购原因 <text class="required">*</text></view>
+          <textarea disabled="{{busy}}" data-key="reason" bindinput="field" value="{{form.reason}}" placeholder="说明用途和采购需求" maxlength="2000"/>
+        <picker mode="date" disabled="{{busy}}" data-key="expectedDate" bindchange="field" value="{{form.expectedDate || ''}}">
+          <view class="select row gap"><text>期望到货日 <text class="required">*</text></text><text>{{form.expectedDate || '请选择'}}　›</text></view>
+        </picker>
+        <view class="label">预算上限（元） <text class="required">*</text></view>
+          <input disabled="{{busy}}" type="digit" data-key="budgetLimit" bindinput="field" value="{{form.budgetLimit || ''}}" placeholder="最多两位小数" maxlength="15"/>
+        <view class="label">所属项目</view>
+          <input disabled="{{busy}}" data-key="project" bindinput="field" value="{{form.project}}" placeholder="项目名称（可选）" maxlength="200"/>
+        <view class="label">备注</view>
+          <textarea disabled="{{busy}}" data-key="remarks" bindinput="field" value="{{form.remarks}}" placeholder="补充说明（可选）" maxlength="2000"/>
+      </view>
+      <button wx:if="{{id}}" disabled="{{busy}}" bindtap="remove">删除草稿</button>
+    </block>
+    <block wx:else>
+      <view class="card">
+        <view class="row"><text class="strong">预计总额</text><text class="title">{{summary.total?'¥ '+summary.total:'待补全'}}</text></view>
+        <view class="sub">共 {{form.items.length}} 项　预算上限 {{form.budgetLimit?'¥ '+form.budgetLimit:'待填写'}}</view>
+        <view class="required" wx:if="{{summary.overflow || summary.overBudget}}">{{summary.overflow?'金额超出上限':'采购总额或拟选报价超出预算'}}</view>
+      </view>
+      <block wx:if="{{step===2}}">
+        <view class="card" wx:for="{{form.items}}" wx:key="key">
+          <view class="row"><text class="strong">明细 {{index+1}} · 各项必填</text><button class="small" disabled="{{busy}}" data-index="{{index}}" data-kind="items" bindtap="removeRow">删除</button></view>
+          <view class="label">物品名称</view>
+          <input disabled="{{busy}}" data-key="items[{{index}}].name" bindinput="field" value="{{item.name}}" placeholder="请输入名称" maxlength="200"/>
+          <view class="label">规格型号</view>
+          <input disabled="{{busy}}" data-key="items[{{index}}].specification" bindinput="field" value="{{item.specification}}" placeholder="请输入规格或型号" maxlength="500"/>
+          <view class="row">
+            <view class="grow"><view class="label">数量</view>
+          <input disabled="{{busy}}" type="digit" data-key="items[{{index}}].quantity" bindinput="field" value="{{item.quantity || ''}}" placeholder="最多三位小数" maxlength="13"/></view>
+            <view class="grow"><view class="label">单位</view>
+          <input disabled="{{busy}}" data-key="items[{{index}}].unit" bindinput="field" value="{{item.unit}}" placeholder="例如，台" maxlength="40"/></view>
+          </view>
+          <view class="label">预计单价（元）</view>
+          <input disabled="{{busy}}" type="digit" data-key="items[{{index}}].unitPrice" bindinput="field" value="{{item.unitPrice || ''}}" placeholder="最多两位小数" maxlength="15"/>
+          <view class="row line">小计<text class="strong">{{summary.lines[index]?'¥ '+summary.lines[index]:'待补全'}}</text></view>
+        </view>
+        <button wx:if="{{form.items.length<100}}" disabled="{{busy}}" data-kind="items" bindtap="add">＋ 添加采购明细</button>
+      </block>
+      <block wx:else>
+        <view class="card">
+          <view class="row"><text class="strong">单一来源采购</text><switch color="#242529" disabled="{{busy}}" checked="{{form.singleSource}}" data-key="singleSource" bindchange="field"/></view>
+          <view wx:if="{{!form.singleSource}}" class="sub">请至少填写两家不同供应商的报价，选择其中一家。</view>
+          <block wx:else>
+            <view class="sub">只保留一家供应商，并说明无法比价的原因。</view>
+            <view class="label">单一来源原因 <text class="required">*</text></view>
+          <textarea disabled="{{busy}}" data-key="singleSourceReason" bindinput="field" value="{{form.singleSourceReason}}" placeholder="例如，原厂配套要求" maxlength="2000"/>
+          </block>
+        </view>
+        <view class="card" wx:for="{{form.quotes}}" wx:key="key">
+          <view class="row"><text class="strong">报价 {{index+1}}</text><text class="pill" wx:if="{{item.selected}}">拟选</text><button class="small" disabled="{{busy}}" data-index="{{index}}" data-kind="quotes" bindtap="removeRow">删除</button></view>
+          <view class="label">供应商名称 <text class="required">*</text></view>
+          <input disabled="{{busy}}" data-key="quotes[{{index}}].supplierName" bindinput="field" value="{{item.supplierName}}" placeholder="公司或店铺名称" maxlength="200"/>
+          <picker mode="date" disabled="{{busy}}" data-key="quotes[{{index}}].quoteDate" bindchange="field" value="{{item.quoteDate || ''}}">
+            <view class="select row gap"><text>报价日期 <text class="required">*</text></text><text>{{item.quoteDate || '请选择'}}　›</text></view>
+          </picker>
+          <view class="label">报价金额（元）</view>
+          <input disabled="{{busy}}" type="digit" data-key="quotes[{{index}}].amount" bindinput="field" value="{{item.amount || ''}}" placeholder="未填金额时须写明细" maxlength="15"/>
+          <view class="label">报价依据或明细</view>
+          <textarea disabled="{{busy}}" data-key="quotes[{{index}}].basis" bindinput="field" value="{{item.basis}}" placeholder="未填依据时须上传报价凭证" maxlength="2000"/>
+          <view class="row gap">线上采购<switch color="#242529" disabled="{{busy}}" data-key="quotes[{{index}}].isOnline" checked="{{item.isOnline}}" bindchange="field"/></view>
+          <block wx:if="{{item.isOnline || item.purchaseUrl}}">
+            <view class="label">购买链接</view>
+          <input disabled="{{busy}}" data-key="quotes[{{index}}].purchaseUrl" bindinput="field" value="{{item.purchaseUrl}}" placeholder="线上报价必填 HTTP(S) 地址" maxlength="2000"/>
+          </block>
+          <view class="sub" wx:if="{{item.isOnline}}">请上传此报价的 JPG 或 PNG 截图。</view>
+          <view wx:for="{{item.files}}" wx:for-item="file" wx:for-index="fileIndex" wx:key="id" class="row line">
+            <view class="grow" data-id="{{file.id}}" data-pdf="{{file.mimeType==='application/pdf'}}" bindtap="preview">{{file.originalName}}<view class="sub">查看附件 ›</view></view>
+            <button class="small" disabled="{{busy}}" data-index="{{index}}" data-id="{{file.id}}" bindtap="removeFile">删除</button>
+          </view>
+          <button class="upload" wx:if="{{fileCount<9}}" disabled="{{busy}}" data-index="{{index}}" bindtap="attach">
+            <view class="camera"></view>拍照 / 上传报价凭证
+            <view class="sub">自动保存草稿 · JPG / PNG / PDF</view>
+            <view class="sub">已上传 {{fileCount}} / 9 件，每件最多 10 MB</view>
+          </button>
+          <button class="gap {{item.selected?'primary':''}}" disabled="{{busy}}" data-index="{{index}}" bindtap="select">{{item.selected?'已选此供应商':'选择此供应商'}}</button>
+        </view>
+        <button wx:if="{{!form.quotes.length || (!form.singleSource && form.quotes.length<20)}}" disabled="{{busy}}" data-kind="quotes" bindtap="add">＋ 添加供应商报价</button>
+        <view class="card gap">
+          <view class="strong">拟选供应商</view>
+          <view wx:for="{{form.quotes}}" wx:key="key" wx:if="{{item.selected}}" class="line">{{item.supplierName || '待补全'}}　{{item.amount?'¥ '+item.amount:'详见报价依据'}}</view>
+          <view class="sub" wx:if="{{summary.comparison}}">{{summary.comparison}}</view>
+          <view class="label">选择理由 <text class="required">*</text></view>
+          <textarea disabled="{{busy}}" data-key="selectionReason" bindinput="field" value="{{form.selectionReason}}" placeholder="说明价格、质量或交付等考虑" maxlength="2000"/>
+        </view>
+      </block>
+    </block>
+    <view class="row bar">
+      <button wx:if="{{step>1}}" data-step="{{step-1}}" bindtap="step" disabled="{{busy}}">上一步</button>
+      <button bindtap="save" disabled="{{busy}}">保存草稿</button>
+      <button wx:if="{{step<3}}" class="primary" data-step="{{step+1}}" bindtap="step" disabled="{{busy}}">下一步</button>
+      <button wx:else class="primary" bindtap="submit" disabled="{{busy}}">提交申请</button>
+    </view>
+  </block>
+</view>

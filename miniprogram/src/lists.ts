@@ -10,14 +10,22 @@ import {
   openApplication,
   refreshBadges,
   statusNames,
+  businesses,
   type Business,
 } from "./ui";
 import type {
   TravelApplicationSummary,
   TravelTaskSummary,
 } from "../../src/lib/travel-lists";
-type Summary = ReimbursementApplicationSummary | TravelApplicationSummary;
-type Task = ReimbursementTaskSummary | TravelTaskSummary;
+import type {
+  PurchaseApplicationSummary,
+  PurchaseTaskSummary,
+} from "../../src/lib/purchase-lists";
+type Summary =
+  | PurchaseApplicationSummary
+  | ReimbursementApplicationSummary
+  | TravelApplicationSummary;
+type Task = PurchaseTaskSummary | ReimbursementTaskSummary | TravelTaskSummary;
 
 export function registerList(tasks: boolean) {
   Page({
@@ -25,7 +33,7 @@ export function registerList(tasks: boolean) {
       tasks,
       name: "",
       kind: "reimbursement" as Business,
-      counts: { reimbursement: 0, travel: 0 },
+      counts: { reimbursement: 0, travel: 0, purchase: 0 },
       statusNames,
       page: 1,
       items: [] as Summary[],
@@ -43,27 +51,31 @@ export function registerList(tasks: boolean) {
         try {
           const query = "?page=" + this.data.page + "&pageSize=10";
           const { kind } = this.data;
-          const other = kind === "travel" ? "reimbursement" : "travel";
+          const others = businesses.filter((b) => b !== kind);
           const suffix = tasks ? "-tasks" : "-applications";
-          const [list, otherCount] = await Promise.all([
+          const [list, ...otherCounts] = await Promise.all([
             tasks
               ? api<List<Task>>(kind + suffix + query).then((r) => ({
                   ...r,
                   items: r.items.map((t) => t.application),
                 }))
               : api<List<Summary>>(kind + suffix + query),
-            api<{ total: number }>(other + suffix + "?pageSize=1"),
+            ...others.map((other) =>
+              api<{ total: number }>(other + suffix + "?pageSize=1"),
+            ),
           ]);
           if (!current()) return;
-          if (tasks) badge(2, list.total + otherCount.total);
+          const counts = { ...this.data.counts, [kind]: list.total };
+          others.forEach((other, i) => {
+            counts[other] = otherCounts[i].total;
+          });
+          if (tasks)
+            badge(2, counts.reimbursement + counts.travel + counts.purchase);
           this.setData({
             loading: false,
             items: list.items,
             total: list.total,
-            counts:
-              kind === "travel"
-                ? { travel: list.total, reimbursement: otherCount.total }
-                : { travel: otherCount.total, reimbursement: list.total },
+            counts,
             error: "",
           });
         } catch (e) {
@@ -83,7 +95,7 @@ export function registerList(tasks: boolean) {
       const kind: unknown = e.currentTarget.dataset.kind;
       if (
         kind === this.data.kind ||
-        !(kind === "travel" || kind === "reimbursement")
+        !(kind === "travel" || kind === "reimbursement" || kind === "purchase")
       )
         return;
       this.setData({

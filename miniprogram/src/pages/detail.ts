@@ -13,8 +13,14 @@ import type { Attachment } from "../../../src/lib/attachments";
 import type { TravelDetail } from "../../../src/lib/travel-display";
 import type { TravelResubmissionResult } from "../../../src/lib/travel-resubmission";
 
-type Detail = ReimbursementDetail | TravelDetail;
-type FileRecord = Attachment & { itemId?: string; receiptNumber?: string };
+import type { PurchaseDetail } from "../../../src/lib/purchase-display";
+import type { PurchaseResubmissionResult } from "../../../src/lib/purchase-resubmission";
+type Detail = PurchaseDetail | ReimbursementDetail | TravelDetail;
+type FileRecord = Attachment & {
+  quoteId?: string;
+  itemId?: string;
+  receiptNumber?: string;
+};
 
 function view(detail: Detail, files: FileRecord[]) {
   const { application: app, tasks, workflow, logs } = detail;
@@ -23,8 +29,20 @@ function view(detail: Detail, files: FileRecord[]) {
   const route = workflow.routeSnapshot;
   return {
     app,
+    comparison:
+      "selectedNotLowest" in route && !route.singleSource
+        ? route.selectedNotLowest === null
+          ? "报价金额不全，无法判断最低价"
+          : route.selectedNotLowest
+            ? "拟选报价较高，最低报价为 ¥ " + route.lowestQuoteAmount
+            : "已选最低报价"
+        : "",
     files: files.map((f) => ({
       ...f,
+      supplier:
+        app.type === "purchase"
+          ? app.quotes.find((q) => q.id === f.quoteId)?.supplierName || ""
+          : "",
       line:
         app.type === "reimbursement"
           ? app.items.findIndex((row) => row.id === f.itemId) + 1
@@ -52,7 +70,7 @@ function view(detail: Detail, files: FileRecord[]) {
         ? current.id
         : "",
     canCopy:
-      app.type === "travel" &&
+      app.type !== "reimbursement" &&
       app.applicantId === actor &&
       (app.status === "rejected" || app.status === "withdrawn"),
     canWithdraw: app.status === "pending" && app.applicantId === actor,
@@ -78,6 +96,9 @@ Page({
     if (type === "travel") {
       this.root = "travel-applications/";
       this.title = "差旅详情";
+    } else if (type === "purchase") {
+      this.root = "purchase-applications/";
+      this.title = "采购详情";
     } else if (type && type !== "reimbursement") return;
     if (validId(id)) this.setData({ id });
   },
@@ -149,16 +170,20 @@ Page({
       if (
         !(await ask(
           "复制重提",
-          "复制行程到新草稿，附件需重新上传。已有后续申请时将直接打开。",
+          "复制申请到新草稿，附件需重新上传。已有后续申请时将直接打开。",
         ))
       )
         return;
-      const { successor } = await api<TravelResubmissionResult>(
-        this.root + detail.app.id + "/resubmission",
-        "POST",
-        { version: detail.app.version },
+      const { successor } = await api<
+        TravelResubmissionResult | PurchaseResubmissionResult
+      >(this.root + detail.app.id + "/resubmission", "POST", {
+        version: detail.app.version,
+      });
+      openApplication(
+        detail.app.type,
+        successor.id,
+        successor.status === "draft",
       );
-      openApplication("travel", successor.id, successor.status === "draft");
     } catch (e) {
       wx.showModal({
         title: "请核对后续申请",
@@ -193,7 +218,9 @@ Page({
             title +
             (detail.app.type === "travel"
               ? "。差旅预算 ¥ " + detail.app.budget
-              : "。报销合计 ¥ " + detail.app.totalAmount),
+              : detail.app.type === "purchase"
+                ? "。预计采购 ¥ " + detail.app.totalAmount
+                : "。报销合计 ¥ " + detail.app.totalAmount),
         ))
       )
         return;

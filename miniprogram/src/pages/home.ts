@@ -65,7 +65,8 @@ Page({
         await api("notifications/" + id + "/read", "POST", {});
       if (
         notice.target?.type === "reimbursement" ||
-        notice.target?.type === "travel"
+        notice.target?.type === "travel" ||
+        notice.target?.type === "purchase"
       )
         openApplication(notice.target.type, notice.target.id);
       else {

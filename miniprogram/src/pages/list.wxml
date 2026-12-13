@@ -1,17 +1,18 @@
 <view class="page">
   <view class="card row" wx:if="{{!tasks}}"><text class="title">{{name}}</text><button class="small" bindtap="logout">退出登录</button></view>
-  <view class="row section"><text class="title">{{tasks?'我的待办':'我的申请'}}</text><text class="muted">共 {{counts.travel+counts.reimbursement}} 项</text></view>
+  <view class="row section"><text class="title">{{tasks?'我的待办':'我的申请'}}</text><text class="muted">共 {{counts.travel+counts.reimbursement+counts.purchase}} 项</text></view>
   <view class="row section">
-    <button class="{{kind==='reimbursement'?'primary':''}}" bindtap="select" data-kind="reimbursement">报销（{{counts.reimbursement}}）</button>
-    <button class="{{kind==='travel'?'primary':''}}" bindtap="select" data-kind="travel">差旅（{{counts.travel}}）</button>
+    <button class="{{kind==='reimbursement'?'primary':''}}" bindtap="select" data-kind="reimbursement">报销 {{counts.reimbursement}}</button>
+    <button class="{{kind==='travel'?'primary':''}}" bindtap="select" data-kind="travel">差旅 {{counts.travel}}</button>
+    <button class="{{kind==='purchase'?'primary':''}}" bindtap="select" data-kind="purchase">采购 {{counts.purchase}}</button>
   </view>
   <view class="error" wx:if="{{error}}">{{error}}</view>
   <view wx:if="{{loading}}" class="empty">正在加载…</view>
-  <view wx:elif="{{!items.length && !error}}" class="empty">暂无{{kind==='travel'?'差旅':'报销'}}{{tasks?'待办':'申请'}}</view>
+  <view wx:elif="{{!items.length && !error}}" class="empty">暂无{{kind==='travel'?'差旅':kind==='purchase'?'采购':'报销'}}{{tasks?'待办':'申请'}}</view>
   <view wx:for="{{items}}" wx:key="id" class="card" bindtap="open" data-id="{{item.id}}" data-status="{{item.status}}">
     <view class="row"><text class="strong">{{item.title||'未命名草稿'}}</text><text class="pill">{{statusNames[item.status]}}</text></view>
-    <view class="sub">{{item.appNo}}</view>
-    <view class="row gap"><text>{{item.applicant.name}}　{{item.currentTask.name || ''}}</text><text wx:if="{{kind==='reimbursement'}}">{{item.totalAmount?'¥ '+item.totalAmount:'待补全'}}</text><text wx:else>查看 ›</text></view>
+    <view class="sub">{{item.appNo}}{{item.singleSource?" · 单一来源":""}}</view>
+    <view class="row gap"><text>{{item.applicant.name}}　{{item.currentTask.name || ''}}</text><text wx:if="{{kind!=='travel'}}">{{item.totalAmount?'¥ '+item.totalAmount:'待补全'}}</text><text wx:else>查看 ›</text></view>
   </view>
   <view class="row" wx:if="{{total>10 || page>1}}">
     <button disabled="{{page===1 || loading}}" data-step="-1" bindtap="change">上一页</button>

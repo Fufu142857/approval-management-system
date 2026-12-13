@@ -1,12 +1,14 @@
 import { api } from "./api";
 
-export type Business = "reimbursement" | "travel";
+export const businesses = ["reimbursement", "travel", "purchase"] as const;
+export type Business = (typeof businesses)[number];
 export async function pendingTotal() {
-  const [expenses, trips] = await Promise.all([
-    api<{ total: number }>("reimbursement-tasks?pageSize=1"),
-    api<{ total: number }>("travel-tasks?pageSize=1"),
-  ]);
-  return expenses.total + trips.total;
+  const counts = await Promise.all(
+    businesses.map((kind) =>
+      api<{ total: number }>(kind + "-tasks?pageSize=1"),
+    ),
+  );
+  return counts.reduce((sum, row) => sum + row.total, 0);
 }
 
 // Refresh badges on tabs that don't already fetch the corresponding lists.
@@ -64,7 +66,7 @@ export function badge(index: number, count: number) {
   else wx.removeTabBarBadge({ index });
 }
 export function openApplication(type: Business, id: string, draft = false) {
-  const editor = type === "travel" ? "travel" : "expense";
+  const editor = type === "reimbursement" ? "expense" : type;
   const page = draft ? editor : "detail";
   wx.navigateTo({
     url:
@@ -72,7 +74,7 @@ export function openApplication(type: Business, id: string, draft = false) {
       page +
       "?id=" +
       encodeURIComponent(id) +
-      (type === "travel" ? "&type=travel" : ""),
+      (type === "reimbursement" ? "" : "&type=" + type),
   });
 }
 export function validId(id: string | undefined): id is string {

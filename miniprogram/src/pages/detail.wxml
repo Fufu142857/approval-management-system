@@ -8,7 +8,7 @@
         <text class="pill">{{statusNames[detail.app.status]}}</text>
       </view>
       <view class="line">
-        <view class="pair"><text>申请类型</text>{{detail.app.type==='travel'?'差旅申请':'报销申请'}}</view>
+        <view class="pair"><text>申请类型</text>{{detail.app.type==='travel'?'差旅申请':detail.app.type==='purchase'?'采购申请':'报销申请'}}</view>
         <view class="pair"><text>申请人</text>{{detail.applicant.name}}（{{detail.applicant.departmentName}}）</view>
         <view class="pair"><text>提交时间</text>{{detail.submitted}}</view>
         <view wx:if="{{detail.currentName}}" class="pair"><text>当前审批节点</text>{{detail.currentName}}</view>
@@ -32,6 +32,34 @@
         <view class="pair"><text>差旅预算</text>¥ {{detail.app.budget}}</view>
       </view>
     </view>
+    <block wx:elif="{{detail.app.type==='purchase'}}">
+      <view class="card">
+        <view class="row"><text class="strong">采购明细</text><text class="strong">预计 ¥ {{detail.app.totalAmount}}</text></view>
+        <view class="line">
+          <view class="pair"><text>预算上限</text>¥ {{detail.app.budgetLimit}}</view>
+          <view class="pair"><text>采购原因</text>{{detail.app.reason}}</view>
+          <view class="pair"><text>期望到货日</text>{{detail.app.expectedDate}}</view>
+          <view wx:if="{{detail.app.project}}" class="pair"><text>所属项目</text>{{detail.app.project}}</view>
+        </view>
+        <view class="line" wx:for="{{detail.app.items}}" wx:key="id">
+          <view class="row"><text class="grow">{{index+1}}. {{item.name}}</text><text>¥ {{item.amount}}</text></view>
+          <view class="sub">{{item.specification}}　{{item.quantity}} {{item.unit}} × ¥ {{item.unitPrice}}</view>
+        </view>
+      </view>
+      <view class="card">
+        <view class="error" wx:if="{{detail.app.singleSource}}"><view class="strong">单一来源采购</view>{{detail.app.singleSourceReason}}</view>
+        <view class="strong">供应商报价（{{detail.app.quotes.length}}）</view>
+        <view class="sub" wx:if="{{detail.comparison}}">{{detail.comparison}}</view>
+        <view class="line" wx:for="{{detail.app.quotes}}" wx:key="id">
+          <view class="row"><text class="strong grow">{{item.supplierName}}</text><text wx:if="{{item.selected}}" class="pill">拟选</text></view>
+          <view>{{item.amount?'¥ '+item.amount:'详见报价依据'}}　{{item.quoteDate}}</view>
+          <view wx:if="{{item.basis}}" class="sub">{{item.basis}}</view>
+          <view wx:if="{{item.isOnline}}" class="sub">线上报价</view>
+          <text wx:if="{{item.purchaseUrl}}" user-select="true">{{item.purchaseUrl}}</text>
+        </view>
+        <view class="line"><view class="strong">选择理由</view>{{detail.app.selectionReason}}</view>
+      </view>
+    </block>
     <view class="card" wx:else>
       <view class="row"><text class="strong">费用明细</text><text class="muted">共 {{detail.app.items.length}} 项 · ¥ {{detail.app.totalAmount}}</text></view>
       <view class="line" wx:for="{{detail.app.items}}" wx:key="id">
@@ -44,7 +72,7 @@
       <view class="strong">附件（{{detail.files.length}}）</view>
       <view wx:for="{{detail.files}}" wx:key="id" class="row line" data-id="{{item.id}}" data-pdf="{{item.mimeType==='application/pdf'}}" bindtap="preview">
         <image wx:if="{{thumbnails[item.id]}}" src="{{thumbnails[item.id]}}" mode="aspectFill" class="thumb"/>
-        <view class="grow">{{item.originalName}}<view class="sub" wx:if="{{item.line}}">明细 {{item.line}}　{{item.receiptNumber}}</view></view><text>查看 ›</text>
+        <view class="grow">{{item.originalName}}<view class="sub" wx:if="{{item.supplier}}">{{item.supplier}}</view><view class="sub" wx:if="{{item.line}}">明细 {{item.line}}　{{item.receiptNumber}}</view></view><text>查看 ›</text>
       </view>
     </view>
     <view class="card">
