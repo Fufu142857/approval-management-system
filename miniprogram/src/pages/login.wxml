@@ -1,0 +1,12 @@
+<view class="page">
+  <view class="brand"><view class="logo"><view/><view/><view/><view/></view>企业审批</view>
+  <form class="card" bindsubmit="submit">
+    <view class="title">账号登录</view>
+    <view class="label">用户名</view>
+    <input name="username" placeholder="请输入用户名" maxlength="32" />
+    <view class="label">密码</view>
+    <input name="password" password placeholder="请输入密码" maxlength="128" />
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <button class="primary gap" loading="{{busy}}" disabled="{{busy}}" form-type="submit">登录</button>
+  </form>
+</view>

@@ -1,0 +1,66 @@
+<view class="page withbar">
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <navigator wx:if="{{blocked}}" class="card" open-type="switchTab" url="/pages/mine">返回我的报销 ›</navigator>
+  <view class="card">
+    <view class="row"><text class="strong">关联申请</text><text class="sub">{{form.links.length}} / 20</text></view>
+    <view class="row line" wx:for="{{form.links}}" wx:key="id">
+      <text>{{item.appNo}}　{{item.title}}</text><button class="small" disabled="{{busy}}" bindtap="unlink" data-id="{{item.id}}">移除</button>
+    </view>
+    <button class="select row" bindtap="find" disabled="{{busy || form.links.length>=20}}">选择已批准的差旅或采购单（可选）<text>›</text></button>
+    <view wx:if="{{picking}}" class="gap">
+      <input placeholder="输入申请编号或标题" value="{{search}}" bindinput="keyword" bindconfirm="find" maxlength="200"/>
+      <view class="row gap"><button bindtap="close">收起</button><button disabled="{{busy}}" bindtap="find">查询</button></view>
+      <view class="line" wx:for="{{options}}" wx:key="id" data-index="{{index}}" bindtap="link">{{item.title}}<view class="sub">{{item.appNo}}</view></view>
+      <view class="empty" wx:if="{{!busy && !options.length}}">未找到可关联申请</view>
+      <button wx:if="{{more}}" disabled="{{busy}}" bindtap="find" data-more="{{true}}">加载更多</button>
+    </view>
+    <view class="label">申请标题 <text class="required">*</text></view>
+    <input value="{{form.title}}" disabled="{{busy}}" data-key="title" bindinput="field" maxlength="200" placeholder="填写报销标题"/>
+    <view class="label">报销说明 <text class="required">*</text></view>
+    <input value="{{form.description}}" disabled="{{busy}}" data-key="description" bindinput="field" maxlength="2000" placeholder="填写本次报销事由"/>
+    <block wx:if="{{!form.links.length}}">
+      <view class="label">独立报销原因 <text class="required">*</text></view>
+      <input value="{{form.independentReason}}" disabled="{{busy}}" data-key="independentReason" bindinput="field" maxlength="2000" placeholder="说明未关联其他申请的原因"/>
+    </block>
+  </view>
+  <block wx:for="{{form.items}}" wx:for-item="row" wx:key="key">
+    <view class="card">
+      <view class="row"><text class="title">费用明细 {{index+1}}</text><button class="small" disabled="{{busy}}" data-index="{{index}}" bindtap="remove">删除</button></view>
+      <view class="label">费用类型 <text class="required">*</text></view>
+      <picker disabled="{{busy}}" range="{{labels}}" value="{{categoryIndex[row.category] || 0}}" data-index="{{index}}" bindchange="category">
+        <view class="row select">{{categoryNames[row.category] || '请选择费用类型'}}<text>›</text></view>
+      </picker>
+      <view class="label">费用日期 <text class="required">*</text></view>
+      <picker disabled="{{busy}}" mode="date" value="{{row.expenseDate || ''}}" data-key="expenseDate" data-index="{{index}}" bindchange="field">
+        <view class="row select">{{row.expenseDate || '请选择日期'}}<text>›</text></view>
+      </picker>
+      <view class="label">费用说明 <text class="required">*</text></view>
+      <textarea disabled="{{busy}}" value="{{row.purpose}}" data-index="{{index}}" data-key="purpose" bindinput="field" maxlength="2000" placeholder="请填写费用说明（如出差交通费、客户招待等）"/>
+      <view class="label">金额 <text class="required">*</text></view>
+      <view class="row select">¥<input type="digit" value="{{row.amount || ''}}" disabled="{{busy}}" data-index="{{index}}" data-key="amount" bindinput="field" maxlength="15" placeholder="请输入金额"/>元</view>
+    </view>
+    <view class="card">
+      <view class="row"><text class="strong">票据附件 <text class="required">*</text></text><text class="muted">全单 {{count}} / 9</text></view>
+      <view wx:for="{{row.files}}" wx:for-item="file" wx:for-index="fileIndex" wx:key="id" class="line row">
+        <view class="grow" bindtap="preview" data-id="{{file.id}}" data-pdf="{{file.mimeType==='application/pdf'}}">{{file.originalName}}<view class="sub">查看票据　{{file.receiptNumber}}</view></view>
+        <button class="small" bindtap="removeFile" data-id="{{file.id}}" data-index="{{index}}" disabled="{{busy}}">删除</button>
+      </view>
+      <block wx:if="{{!row.noReceipt && count<9}}">
+        <input class="gap" disabled="{{busy}}" maxlength="100" value="{{row.number}}" data-index="{{index}}" data-key="number" bindinput="field" placeholder="待上传票据号码（可选）"/>
+        <button class="upload" data-index="{{index}}" bindtap="attach" disabled="{{busy || blocked}}">
+          <view class="camera"></view>拍照 / 上传票据
+          <view class="sub">支持 JPG、PNG、PDF，单件不超过 10 MB</view>
+          <view class="sub">上传前将自动保存草稿</view>
+        </button>
+      </block>
+      <view wx:if="{{!row.files.length || row.noReceipt}}" class="row gap">无票支出<switch disabled="{{busy}}" color="#222222" checked="{{row.noReceipt}}" data-index="{{index}}" bindchange="noReceipt"/></view>
+      <input class="gap" wx:if="{{row.noReceipt}}" value="{{row.noReceiptReason}}" disabled="{{busy}}" data-index="{{index}}" data-key="noReceiptReason" bindinput="field" maxlength="2000" placeholder="请说明无票原因"/>
+    </view>
+  </block>
+  <button class="card" bindtap="add" disabled="{{busy || form.items.length>=100}}">＋ 添加费用明细</button>
+  <view class="card"><view class="strong">备注</view><input class="gap" disabled="{{busy}}" data-key="remarks" value="{{form.remarks}}" bindinput="field" maxlength="2000" placeholder="补充说明（可选）"/></view>
+  <view class="bar row">
+    <button disabled="{{busy || blocked}}" bindtap="save">保存草稿</button>
+    <button class="primary" disabled="{{busy || blocked}}" loading="{{busy}}" bindtap="submit">提交申请</button>
+  </view>
+</view>

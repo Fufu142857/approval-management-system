@@ -1,0 +1,257 @@
+page {
+  background: #f5f6f8;
+  color: #191a1e;
+  font-size: 28rpx;
+  line-height: 1.55;
+  word-break: break-all;
+}
+view,
+button,
+input,
+textarea,
+form,
+navigator {
+  box-sizing: border-box;
+}
+.page {
+  padding: 22rpx 26rpx 60rpx;
+}
+.withbar {
+  padding-bottom: calc(164rpx + env(safe-area-inset-bottom));
+}
+.card {
+  display: block;
+  background: white;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin: 0 0 20rpx;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+.grow,
+.tile,
+.row button {
+  flex: 1;
+  min-width: 0;
+}
+.gap {
+  margin-top: 24rpx;
+}
+.section {
+  padding: 8rpx 4rpx 22rpx;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  font-size: 42rpx;
+  font-weight: 600;
+  margin: 48rpx 6rpx;
+}
+.logo {
+  width: 54rpx;
+  margin-right: 18rpx;
+  display: flex;
+  flex-wrap: wrap;
+}
+.logo view {
+  width: 21rpx;
+  height: 21rpx;
+  margin: 3rpx;
+  border-radius: 5rpx;
+  background: #161719;
+}
+.big {
+  margin-top: 6rpx;
+  font-size: 52rpx;
+  font-weight: 600;
+}
+.title {
+  font-weight: 600;
+  font-size: 32rpx;
+}
+.strong,
+.label {
+  font-weight: 600;
+}
+.label {
+  margin: 24rpx 0 10rpx;
+}
+.required,
+.error {
+  color: #bf3030;
+}
+.error {
+  background: #fff4f3;
+  padding: 20rpx;
+  margin-bottom: 18rpx;
+  border-radius: 14rpx;
+}
+.muted,
+.sub,
+.empty,
+.pair text {
+  color: #676c76;
+  font-size: 25rpx;
+}
+.sub {
+  margin-top: 6rpx;
+}
+.empty {
+  text-align: center;
+  padding: 70rpx 0;
+}
+.line {
+  border-top: 1rpx solid #eceef1;
+  margin-top: 22rpx;
+  padding-top: 22rpx;
+}
+.line:last-child {
+  padding-bottom: 4rpx;
+}
+.pill {
+  flex: none;
+  background: #f2f3f5;
+  border-radius: 36rpx;
+  padding: 8rpx 22rpx;
+  font-size: 24rpx;
+}
+.pair {
+  display: flex;
+  padding: 8rpx 0;
+}
+.pair text {
+  width: 194rpx;
+  flex: none;
+}
+button,
+button[type="default"] {
+  background: #eceef1;
+  color: #1c1d20;
+  border-radius: 12rpx;
+  font-size: 29rpx;
+  line-height: 1.4;
+  padding: 24rpx 18rpx;
+  width: 100%;
+  min-height: 44px;
+  font-weight: 500;
+}
+button::after {
+  border: 0;
+}
+button.primary {
+  background: #242529;
+  color: white;
+}
+button[disabled] {
+  opacity: 0.55;
+}
+.row button.small {
+  flex: none;
+  width: auto;
+  padding: 14rpx 24rpx;
+  margin: 0;
+  font-size: 26rpx;
+}
+input,
+textarea,
+.select {
+  width: 100%;
+  background: #f5f6f8;
+  padding: 0 22rpx;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  min-height: 44px;
+  height: 86rpx;
+}
+textarea {
+  padding: 18rpx 22rpx;
+  height: 170rpx;
+}
+.select input {
+  flex: 1;
+  padding: 0;
+}
+button.select {
+  margin-top: 14rpx;
+  font-size: 26rpx;
+}
+button.upload {
+  background: #fcfcfd;
+  border: 2rpx dashed #dadce1;
+  margin-top: 18rpx;
+  padding: 30rpx 8rpx;
+}
+.camera {
+  width: 48rpx;
+  height: 34rpx;
+  background: #222;
+  margin: 9rpx auto 18rpx;
+  border-radius: 6rpx;
+  position: relative;
+}
+.camera::before,
+.camera::after {
+  content: "";
+  position: absolute;
+  left: 14rpx;
+}
+.camera::before {
+  top: -6rpx;
+  width: 20rpx;
+  height: 8rpx;
+  background: #222;
+  border-radius: 4rpx;
+}
+.camera::after {
+  top: 7rpx;
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  border: 3rpx solid white;
+}
+.thumb {
+  width: 140rpx;
+  height: 100rpx;
+  border-radius: 10rpx;
+}
+.step {
+  position: relative;
+  margin-left: 14rpx;
+  padding: 22rpx 0 0 36rpx;
+}
+.step::before {
+  content: "";
+  position: absolute;
+  top: 34rpx;
+  left: -9rpx;
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+  background: #1d1e21;
+}
+.step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 56rpx;
+  bottom: -30rpx;
+  width: 2rpx;
+  background: #e1e3e7;
+}
+.inactive::before {
+  background: #b8bcc4;
+}
+.bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  background: white;
+  border-top: 1rpx solid #eceef1;
+  padding: 18rpx 26rpx calc(18rpx + env(safe-area-inset-bottom));
+}

@@ -6,7 +6,7 @@ S2b 身份接口由 S2c Web 页面接入；S3a 提供差旅草稿，S3b 提供�
 
 - 请求正文使用 application/json，默认最大 16 KiB（采购草稿 POST/PUT 为 256 KiB）；字段以严格白名单验证，未知字段返回 400。登录使用用户名，暂不支持邮箱登录。
 - Web 登录默认 `client: "web"`，令牌只写入 `approval_session` Cookie，HttpOnly、SameSite=Lax、Path=/、固定有效期 8 小时。HTTPS 部署必须设置 `SESSION_COOKIE_SECURE=true`；本地 HTTP 为 false。页面不要把会话存入 localStorage。
-- 小程序登录指定 `client: "mobile"`，JSON 返回 token；后续显式发送 `Authorization: Bearer <token>`。本轮仅提供协议，小程序界面尚未实现。数据库只保存令牌 SHA-256 摘要。
+- 小程序登录指定 `client: "mobile"`，JSON 返回 token；后续显式发送 `Authorization: Bearer <token>`。[S06a 微信小程序](MINIPROGRAM.md)已使用此协议，令牌仅保存在小程序进程内存中。数据库只保存令牌 SHA-256 摘要。
 - 写请求若有 Origin，必须等于 `.env` 的 APP_ORIGIN，禁止跨站 Sec-Fetch-Site。Cookie 认证写请求必须带同源 Origin；原生 Bearer 请求可不带 Origin。注册/登录允许无 Origin 的原生 JSON 请求。本服务未开启跨域 CORS。
 - 同时提供 Authorization 和 Cookie 时，使用 Authorization；无效 Authorization 不回退 Cookie。
 - 注册状态为 pending，仅有 employee 角色且 departmentId=null。pending 可登录查看个人信息，但不能访问管理接口；后续业务必须要求 active，不能仅凭登录即放行业务操作。

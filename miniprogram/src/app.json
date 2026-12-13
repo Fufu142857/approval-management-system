@@ -1,0 +1,31 @@
+{
+  "pages": [
+    "pages/login",
+    "pages/home",
+    "pages/start",
+    "pages/tasks",
+    "pages/mine",
+    "pages/expense",
+    "pages/detail"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#f5f6f8",
+    "navigationBarTitleText": "企业审批"
+  },
+  "tabBar": {
+    "color": "#686d77",
+    "selectedColor": "#111111",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/home", "text": "首页" },
+      { "pagePath": "pages/start", "text": "发起申请" },
+      { "pagePath": "pages/tasks", "text": "待办" },
+      { "pagePath": "pages/mine", "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

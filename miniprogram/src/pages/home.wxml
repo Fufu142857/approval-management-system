@@ -1,0 +1,27 @@
+<view class="page">
+  <view class="brand"><view class="logo"><view/><view/><view/><view/></view>{{name}}，你好</view>
+  <view wx:if="{{pending}}" class="card">
+    账号待管理员确认，请在确认后重新登录。
+    <button class="gap" bindtap="logout">退出登录</button>
+  </view>
+  <block wx:else>
+    <view class="row">
+      <navigator class="card tile" url="/pages/tasks" open-type="switchTab">报销待办<view class="big">{{loading ? '—' : tasks}}</view></navigator>
+      <navigator class="card tile" url="/pages/start" open-type="switchTab">发起申请<view class="big">＋</view></navigator>
+    </view>
+    <view class="card">
+      <view class="row"><text class="title">站内通知</text><text class="pill">{{unread}} 未读</text></view>
+      <view class="error" wx:if="{{error}}">{{error}}</view>
+      <view wx:if="{{loading}}" class="empty">正在读取通知…</view>
+      <view wx:elif="{{!items.length && !error}}" class="empty">暂无通知</view>
+      <view class="line" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" bindtap="read">
+        <view class="{{item.readAt?'muted':'strong'}}">{{item.readAt?'':'● '}}{{item.title}}</view>
+        <view class="sub">{{item.date}}　{{item.readAt?'已读':'未读'}}</view>
+      </view>
+      <view class="row gap" wx:if="{{total>10 || page>1}}">
+        <button disabled="{{page===1 || loading}}" data-step="-1" bindtap="change">上一页</button>
+        <button disabled="{{page*10>=total || loading}}" data-step="1" bindtap="change">下一页</button>
+      </view>
+    </view>
+  </block>
+</view>

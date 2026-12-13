@@ -1,0 +1,12 @@
+{
+  "appid": "touristappid",
+  "projectname": "approval-management-system",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "src/",
+  "setting": {
+    "es6": true,
+    "useCompilerPlugins": ["typescript"],
+    "urlCheck": true,
+    "minified": true
+  }
+}

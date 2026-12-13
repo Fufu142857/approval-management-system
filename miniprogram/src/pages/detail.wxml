@@ -1,0 +1,59 @@
+<view class="page withbar">
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:elif="{{!detail}}" class="empty">正在加载…</view>
+  <block wx:else>
+    <view class="card">
+      <view class="row">
+        <view class="grow"><view class="title">{{detail.app.title}}</view><view class="sub">{{detail.app.appNo}}</view></view>
+        <text class="pill">{{statusNames[detail.app.status]}}</text>
+      </view>
+      <view class="line">
+        <view class="pair"><text>申请类型</text>报销申请</view>
+        <view class="pair"><text>申请人</text>{{detail.applicant.name}}（{{detail.applicant.departmentName}}）</view>
+        <view class="pair"><text>提交时间</text>{{detail.submitted}}</view>
+        <view wx:if="{{detail.currentName}}" class="pair"><text>当前审批节点</text>{{detail.currentName}}</view>
+        <view class="pair"><text>报销说明</text>{{detail.app.description}}</view>
+        <view wx:if="{{!detail.app.linkedApplications.length}}" class="pair"><text>独立报销</text>{{detail.app.independentReason}}</view>
+        <view wx:for="{{detail.app.linkedApplications}}" wx:key="id" class="pair"><text>关联申请</text>{{item.appNo}} {{item.title}}</view>
+        <view wx:if="{{detail.app.remarks}}" class="pair"><text>备注</text>{{detail.app.remarks}}</view>
+      </view>
+    </view>
+    <view class="card">
+      <view class="row"><text class="strong">费用明细</text><text class="muted">共 {{detail.app.items.length}} 项 · ¥ {{detail.app.totalAmount}}</text></view>
+      <view class="line" wx:for="{{detail.app.items}}" wx:key="id">
+        <view class="row"><text>{{index+1}}. {{categoryNames[item.category]}}</text><text>¥ {{item.amount}}</text></view>
+        <view class="sub">{{item.expenseDate}}　{{item.purpose}}</view>
+        <view wx:if="{{item.noReceipt}}" class="sub">无票原因　{{item.noReceiptReason}}</view>
+      </view>
+    </view>
+    <view class="card">
+      <view class="strong">附件（{{detail.files.length}}）</view>
+      <view wx:for="{{detail.files}}" wx:key="id" class="row line" data-id="{{item.id}}" data-pdf="{{item.mimeType==='application/pdf'}}" bindtap="preview">
+        <image wx:if="{{thumbnails[item.id]}}" src="{{thumbnails[item.id]}}" mode="aspectFill" class="thumb"/>
+        <view class="grow">{{item.originalName}}<view class="sub">明细 {{item.line}}　{{item.receiptNumber}}</view></view><text>查看 ›</text>
+      </view>
+    </view>
+    <view class="card">
+      <view class="strong">审批记录</view>
+      <view class="step"><view class="row">提交申请<text class="muted">已提交</text></view><view class="sub">{{detail.applicant.name}}　{{detail.submitted}}</view></view>
+      <view wx:for="{{detail.steps}}" wx:key="id" class="step {{item.status==='blocked'||item.status==='cancelled'?'inactive':''}}">
+        <view class="row">{{item.name}}<text class="muted">{{statusNames[item.status]}}</text></view>
+        <view class="sub">{{item.approver}}　{{item.date}}</view><view wx:if="{{item.opinion}}">{{item.opinion}}</view>
+      </view>
+      <view class="step" wx:if="{{detail.app.status==='withdrawn'}}">已撤回　{{detail.withdrawal}}</view>
+    </view>
+    <block wx:if="{{detail.decisionId || detail.canWithdraw}}">
+      <view class="card">
+        <view class="strong">{{detail.canWithdraw?'撤回说明':'审批意见'}}</view>
+        <textarea class="gap" disabled="{{busy}}" value="{{opinion}}" bindinput="opinion" maxlength="2000" placeholder="{{detail.canWithdraw?'填写撤回说明（可选）':'驳回时必须填写理由'}}"/>
+      </view>
+      <view class="row bar">
+        <button wx:if="{{detail.canWithdraw}}" disabled="{{busy}}" bindtap="act" data-action="withdraw">撤回申请</button>
+        <block wx:else>
+          <button disabled="{{busy}}" bindtap="act" data-action="reject">驳回申请</button>
+          <button disabled="{{busy}}" class="primary" bindtap="act" data-action="approve">审批通过</button>
+        </block>
+      </view>
+    </block>
+  </block>
+</view>

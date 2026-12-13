@@ -1,0 +1,8 @@
+<view class="page">
+  <view class="card" wx:if="{{ready}}">
+    <view class="title">选择申请类型</view>
+    <navigator class="line row" url="/pages/expense"><view><view class="strong">报销申请</view><view class="sub">填写费用明细，拍照或上传票据</view></view><text>›</text></navigator>
+    <navigator class="line row" open-type="switchTab" url="/pages/mine">继续填写已保存的报销草稿<text>›</text></navigator>
+  </view>
+  <view class="card" wx:else>账号待管理员确认</view>
+</view>
