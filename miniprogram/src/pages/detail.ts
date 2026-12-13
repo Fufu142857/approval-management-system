@@ -1,8 +1,20 @@
-import type { ReimbursementDetail as Detail } from "../../../src/lib/reimbursement-display";
+import type { ReimbursementDetail } from "../../../src/lib/reimbursement-display";
 import { active, api, download, message, preview, user } from "../api";
 import { watch } from "../poll";
-import { ask, categoryNames, statusNames, time, validId } from "../ui";
-import type { FileRecord } from "../expense";
+import {
+  ask,
+  categoryNames,
+  openApplication,
+  statusNames,
+  time,
+  validId,
+} from "../ui";
+import type { Attachment } from "../../../src/lib/attachments";
+import type { TravelDetail } from "../../../src/lib/travel-display";
+import type { TravelResubmissionResult } from "../../../src/lib/travel-resubmission";
+
+type Detail = ReimbursementDetail | TravelDetail;
+type FileRecord = Attachment & { itemId?: string; receiptNumber?: string };
 
 function view(detail: Detail, files: FileRecord[]) {
   const { application: app, tasks, workflow, logs } = detail;
@@ -13,12 +25,15 @@ function view(detail: Detail, files: FileRecord[]) {
     app,
     files: files.map((f) => ({
       ...f,
-      line: app.items.findIndex((row) => row.id === f.itemId) + 1,
+      line:
+        app.type === "reimbursement"
+          ? app.items.findIndex((row) => row.id === f.itemId) + 1
+          : 0,
     })),
     applicant: route.applicant,
     submitted: time(app.submittedAt),
     steps: tasks.map((t) => {
-      const log = logs.find((l) => l.taskId === t.id);
+      const log = logs.find((l) => "taskId" in l && l.taskId === t.id);
       return {
         ...t,
         approver:
@@ -36,10 +51,14 @@ function view(detail: Detail, files: FileRecord[]) {
       app.applicantId !== actor
         ? current.id
         : "",
+    canCopy:
+      app.type === "travel" &&
+      app.applicantId === actor &&
+      (app.status === "rejected" || app.status === "withdrawn"),
     canWithdraw: app.status === "pending" && app.applicantId === actor,
   };
 }
-const root = "reimbursement-applications/";
+
 Page({
   data: {
     detail: null as ReturnType<typeof view> | null,
@@ -53,7 +72,13 @@ Page({
   },
   stop: () => {},
   shown: false,
-  onLoad({ id }: Record<string, string>) {
+  root: "reimbursement-applications/",
+  title: "报销详情",
+  onLoad({ id, type }: Record<string, string>) {
+    if (type === "travel") {
+      this.root = "travel-applications/";
+      this.title = "差旅详情";
+    } else if (type && type !== "reimbursement") return;
     if (validId(id)) this.setData({ id });
   },
   onShow() {
@@ -63,7 +88,7 @@ Page({
     this.stop = watch(async (current) => {
       if (this.data.busy) return;
       try {
-        const path = root + this.data.id;
+        const path = this.root + this.data.id;
         const detail = await api<Detail>(path);
         if (!current() || this.data.busy) return;
         if (detail.application.version !== this.data.detail?.app.version) {
@@ -73,7 +98,7 @@ Page({
           if (!current() || this.data.busy) return;
           const model = view(detail, files.items);
           wx.setNavigationBarTitle({
-            title: model.decisionId ? "待办审批" : "报销详情",
+            title: model.decisionId ? "待办审批" : this.title,
           });
           this.setData({ detail: model });
           for (const file of model.files
@@ -112,9 +137,37 @@ Page({
   preview(e: WechatMiniprogram.TouchEvent) {
     const { id, pdf } = e.currentTarget.dataset;
     return preview(
-      root + this.data.id + "/attachments/" + id + "/content",
+      this.root + this.data.id + "/attachments/" + id + "/content",
       pdf,
     );
+  },
+  async copy() {
+    const { detail, busy } = this.data;
+    if (!detail?.canCopy || busy) return;
+    this.setData({ busy: true });
+    try {
+      if (
+        !(await ask(
+          "复制重提",
+          "复制行程到新草稿，附件需重新上传。已有后续申请时将直接打开。",
+        ))
+      )
+        return;
+      const { successor } = await api<TravelResubmissionResult>(
+        this.root + detail.app.id + "/resubmission",
+        "POST",
+        { version: detail.app.version },
+      );
+      openApplication("travel", successor.id, successor.status === "draft");
+    } catch (e) {
+      wx.showModal({
+        title: "请核对后续申请",
+        content: message(e),
+        showCancel: false,
+      });
+    } finally {
+      this.setData({ busy: false });
+    }
   },
   async act(e: WechatMiniprogram.TouchEvent) {
     const { detail, busy } = this.data;
@@ -136,12 +189,16 @@ Page({
       if (
         !(await ask(
           title,
-          "请确认" + title + "。报销合计 ¥ " + detail.app.totalAmount,
+          "请确认" +
+            title +
+            (detail.app.type === "travel"
+              ? "。差旅预算 ¥ " + detail.app.budget
+              : "。报销合计 ¥ " + detail.app.totalAmount),
         ))
       )
         return;
       const path =
-        root +
+        this.root +
         detail.app.id +
         (withdraw ? "/withdraw" : "/tasks/" + detail.decisionId + "/decision");
       const updated = await api<Detail>(path, "POST", {
@@ -150,7 +207,7 @@ Page({
         ...(withdraw ? {} : { decision: action }),
       });
       this.setData({ detail: view(updated, detail.files), opinion: "" });
-      wx.setNavigationBarTitle({ title: "报销详情" });
+      wx.setNavigationBarTitle({ title: this.title });
       wx.showToast({ title: "操作成功" });
     } catch (error) {
       this.setData({ detail: null });

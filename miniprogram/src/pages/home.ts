@@ -1,7 +1,7 @@
 import type { NotificationItem } from "../../../src/lib/notifications";
 import { active, api, logout, message, user } from "../api";
 import { watch } from "../poll";
-import { badge, openExpense, time } from "../ui";
+import { badge, openApplication, pendingTotal, time } from "../ui";
 
 type Inbox = { items: NotificationItem[]; unreadCount: number; total: number };
 Page({
@@ -25,11 +25,11 @@ Page({
       try {
         const [inbox, tasks] = await Promise.all([
           api<Inbox>("notifications?page=" + page + "&pageSize=10"),
-          api<{ total: number }>("reimbursement-tasks?pageSize=1"),
+          pendingTotal(),
         ]);
         if (!current()) return;
         this.setData({
-          tasks: tasks.total,
+          tasks,
           items: inbox.items.map((n) => ({ ...n, date: time(n.createdAt) })),
           total: inbox.total,
           unread: inbox.unreadCount,
@@ -37,7 +37,7 @@ Page({
           loading: false,
         });
         badge(0, inbox.unreadCount);
-        badge(2, tasks.total);
+        badge(2, tasks);
       } catch (e) {
         if (current()) this.setData({ loading: false, error: message(e) });
       }
@@ -63,8 +63,11 @@ Page({
       const notice = await api<NotificationItem>("notifications/" + id);
       if (!notice.readAt)
         await api("notifications/" + id + "/read", "POST", {});
-      if (notice.target?.type === "reimbursement")
-        openExpense(notice.target.id);
+      if (
+        notice.target?.type === "reimbursement" ||
+        notice.target?.type === "travel"
+      )
+        openApplication(notice.target.type, notice.target.id);
       else {
         wx.showModal({
           title: notice.title,

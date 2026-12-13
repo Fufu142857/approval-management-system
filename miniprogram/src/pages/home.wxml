@@ -6,7 +6,7 @@
   </view>
   <block wx:else>
     <view class="row">
-      <navigator class="card tile" url="/pages/tasks" open-type="switchTab">报销待办<view class="big">{{loading ? '—' : tasks}}</view></navigator>
+      <navigator class="card tile" url="/pages/tasks" open-type="switchTab">我的待办<view class="big">{{loading ? '—' : tasks}}</view></navigator>
       <navigator class="card tile" url="/pages/start" open-type="switchTab">发起申请<view class="big">＋</view></navigator>
     </view>
     <view class="card">

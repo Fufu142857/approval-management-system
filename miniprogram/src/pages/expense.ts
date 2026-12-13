@@ -1,8 +1,8 @@
-import { active, api, message, preview, RequestError, upload } from "../api";
+import { chooseFile, write } from "../draft";
+import { active, api, message, preview, upload } from "../api";
 import { ask, categoryNames, validId } from "../ui";
 import {
   categories,
-  chooseFile,
   empty,
   fromDraft,
   newRow,
@@ -148,27 +148,7 @@ Page({
     });
     return draft;
   },
-  async write(action: () => Promise<void>) {
-    if (this.data.busy || this.data.blocked) return;
-    this.setData({ busy: true, error: "" });
-    try {
-      await action();
-    } catch (e) {
-      if (String((e as { errMsg?: string })?.errMsg).includes("cancel")) return;
-      const blocked =
-        e instanceof RequestError &&
-        (e.status === 0 ||
-          e.status >= 500 ||
-          ["VERSION_CONFLICT", "NOT_DRAFT"].includes(e.code));
-      const error = blocked
-        ? "写入结果待核对，请从「我的」重新打开申请。"
-        : message(e);
-      this.setData({ blocked, error });
-      wx.showModal({ title: "操作未完成", content: error, showCancel: false });
-    } finally {
-      this.setData({ busy: false });
-    }
-  },
+  write,
   save() {
     return this.write(async () => {
       await this.saveDraft();

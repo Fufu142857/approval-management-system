@@ -1,0 +1,69 @@
+<view class="page withbar">
+  <view wx:if="{{blocked}}" class="card">
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <navigator open-type="switchTab" url="/pages/mine">返回我的申请 ›</navigator>
+  </view>
+  <block wx:else>
+    <view class="row section">
+      <text class="title">{{step===1?'行程安排':'预算与附件'}}</text>
+      <text class="pill">第 {{step}} 步 / 共 2 步</text>
+    </view>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <view wx:if="{{source}}" class="card">由历史申请复制。原附件保留在原单，请按需重新上传。</view>
+    <block wx:if="{{step===1}}">
+      <view class="card">
+        <view class="strong">申请标题 <text class="required">*</text></view>
+        <input class="gap" disabled="{{busy}}" data-key="title" bindinput="field" value="{{form.title}}" placeholder="如：上海客户拜访" maxlength="200"/>
+        <view class="label">出发地 <text class="required">*</text></view>
+        <input disabled="{{busy}}" data-key="departure" bindinput="field" value="{{form.departure}}" placeholder="请输入出发地" maxlength="200"/>
+        <view class="label">目的地 <text class="required">*</text></view>
+        <input disabled="{{busy}}" data-key="destination" bindinput="field" value="{{form.destination}}" placeholder="请输入目的地" maxlength="200"/>
+        <view class="label">出差目的 <text class="required">*</text></view>
+        <textarea disabled="{{busy}}" data-key="purpose" bindinput="field" value="{{form.purpose}}" placeholder="说明本次出差的工作安排" maxlength="2000"/>
+      </view>
+      <view class="card">
+        <view class="row"><text class="strong">出差日期 <text class="required">*</text></text><text wx:if="{{days}}" class="pill">共 {{days}} 天</text></view>
+        <picker mode="date" disabled="{{busy}}" value="{{form.startDate || ''}}" data-key="startDate" bindchange="date">
+          <view class="select row gap">开始日期<text>{{form.startDate || '请选择'}}　›</text></view>
+        </picker>
+        <picker mode="date" disabled="{{busy}}" start="{{form.startDate || '0001-01-01'}}" value="{{form.endDate || form.startDate || ''}}" data-key="endDate" bindchange="date">
+          <view class="select row gap">结束日期<text>{{form.endDate || '请选择'}}　›</text></view>
+        </picker>
+        <view class="error gap" wx:if="{{dateError}}">{{dateError}}</view>
+        <view class="label">同行人员</view>
+        <input disabled="{{busy}}" data-key="companions" bindinput="field" value="{{form.companions}}" placeholder="请输入姓名（可选）" maxlength="1000"/>
+      </view>
+      <button wx:if="{{id}}" bindtap="remove" disabled="{{busy}}">删除草稿</button>
+    </block>
+    <block wx:else>
+      <view class="card">
+        <view class="row"><text class="strong">{{form.departure || '出发地'}} → {{form.destination || '目的地'}}</text><text wx:if="{{days}}" class="pill">{{days}} 天</text></view>
+        <view class="sub">{{form.startDate || '开始日期'}} 至 {{form.endDate || '结束日期'}}</view>
+        <view class="label">交通方式 <text class="required">*</text></view>
+        <input disabled="{{busy}}" data-key="transportation" bindinput="field" value="{{form.transportation}}" maxlength="100" placeholder="如：高铁、飞机"/>
+        <view class="label">差旅预算 <text class="required">*</text></view>
+        <view class="row select">¥<input type="digit" disabled="{{busy}}" data-key="budget" bindinput="field" value="{{form.budget || ''}}" placeholder="请输入预算，可填 0"/>元</view>
+        <view class="label">备注</view>
+        <textarea disabled="{{busy}}" data-key="remarks" bindinput="field" value="{{form.remarks}}" placeholder="补充说明（可选）" maxlength="2000"/>
+      </view>
+      <view class="card">
+        <view class="row"><text class="strong">差旅附件（可选）</text><text class="muted">{{files.length}} / 9</text></view>
+        <view wx:for="{{files}}" wx:key="id" class="row line">
+          <view class="grow" data-id="{{item.id}}" data-pdf="{{item.mimeType==='application/pdf'}}" bindtap="preview">{{item.originalName}}<view class="sub">查看附件 ›</view></view>
+          <button class="small" disabled="{{busy}}" data-id="{{item.id}}" bindtap="removeFile">删除</button>
+        </view>
+        <button class="upload" wx:if="{{files.length<9}}" bindtap="attach" disabled="{{busy}}">
+          <view class="camera"></view>拍照 / 上传附件
+          <view class="sub">JPG、PNG 或 PDF，每件不超过 10 MB</view>
+          <view class="sub">上传前将自动保存草稿</view>
+        </button>
+      </view>
+    </block>
+    <view class="row bar">
+      <button wx:if="{{step===2}}" data-step="1" bindtap="step" disabled="{{busy}}">上一步</button>
+      <button bindtap="save" disabled="{{busy}}">保存草稿</button>
+      <button wx:if="{{step===1}}" class="primary" data-step="2" bindtap="step" disabled="{{busy || dateError}}">下一步</button>
+      <button wx:else class="primary" bindtap="submit" disabled="{{busy}}">提交申请</button>
+    </view>
+  </block>
+</view>

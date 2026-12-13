@@ -6,6 +6,7 @@
     "pages/tasks",
     "pages/mine",
     "pages/expense",
+    "pages/travel",
     "pages/detail"
   ],
   "window": {

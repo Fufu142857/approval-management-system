@@ -117,24 +117,3 @@ export function payload(
     items,
   };
 }
-
-export async function chooseFile() {
-  const choice = await wx.showActionSheet({
-    itemList: ["拍照", "从相册选择", "从微信聊天选择图片或 PDF"],
-  });
-  if (choice.tapIndex === 2) {
-    const result = await wx.chooseMessageFile({
-      count: 1,
-      type: "file",
-      extension: ["pdf", "png", "jpg", "jpeg"],
-    });
-    return result.tempFiles[0].path;
-  }
-  const result = await wx.chooseMedia({
-    count: 1,
-    mediaType: ["image"],
-    sourceType: [choice.tapIndex === 0 ? "camera" : "album"],
-    sizeType: ["compressed"],
-  });
-  return result.tempFiles[0].tempFilePath;
-}

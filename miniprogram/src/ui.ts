@@ -1,5 +1,14 @@
 import { api } from "./api";
 
+export type Business = "reimbursement" | "travel";
+export async function pendingTotal() {
+  const [expenses, trips] = await Promise.all([
+    api<{ total: number }>("reimbursement-tasks?pageSize=1"),
+    api<{ total: number }>("travel-tasks?pageSize=1"),
+  ]);
+  return expenses.total + trips.total;
+}
+
 // Refresh badges on tabs that don't already fetch the corresponding lists.
 export async function refreshBadges(
   current: () => boolean,
@@ -7,15 +16,14 @@ export async function refreshBadges(
 ) {
   const results = await Promise.allSettled([
     api<{ unreadCount: number }>("notifications/unread-count"),
-    includeTasks
-      ? api<{ total: number }>("reimbursement-tasks?pageSize=1")
-      : undefined,
+    includeTasks ? pendingTotal() : undefined,
   ]);
   if (!current()) return;
   const [notifications, tasks] = results;
   if (notifications.status === "fulfilled")
     badge(0, notifications.value.unreadCount);
-  if (tasks.status === "fulfilled" && tasks.value) badge(2, tasks.value.total);
+  if (tasks.status === "fulfilled" && tasks.value !== undefined)
+    badge(2, tasks.value);
 }
 export const statusNames = {
   draft: "草稿",
@@ -55,13 +63,16 @@ export function badge(index: number, count: number) {
     wx.setTabBarBadge({ index, text: count > 99 ? "99+" : String(count) });
   else wx.removeTabBarBadge({ index });
 }
-export function openExpense(id: string, draft = false) {
+export function openApplication(type: Business, id: string, draft = false) {
+  const editor = type === "travel" ? "travel" : "expense";
+  const page = draft ? editor : "detail";
   wx.navigateTo({
     url:
       "/pages/" +
-      (draft ? "expense" : "detail") +
+      page +
       "?id=" +
-      encodeURIComponent(id),
+      encodeURIComponent(id) +
+      (type === "travel" ? "&type=travel" : ""),
   });
 }
 export function validId(id: string | undefined): id is string {

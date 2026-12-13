@@ -8,17 +8,31 @@
         <text class="pill">{{statusNames[detail.app.status]}}</text>
       </view>
       <view class="line">
-        <view class="pair"><text>申请类型</text>报销申请</view>
+        <view class="pair"><text>申请类型</text>{{detail.app.type==='travel'?'差旅申请':'报销申请'}}</view>
         <view class="pair"><text>申请人</text>{{detail.applicant.name}}（{{detail.applicant.departmentName}}）</view>
         <view class="pair"><text>提交时间</text>{{detail.submitted}}</view>
         <view wx:if="{{detail.currentName}}" class="pair"><text>当前审批节点</text>{{detail.currentName}}</view>
-        <view class="pair"><text>报销说明</text>{{detail.app.description}}</view>
-        <view wx:if="{{!detail.app.linkedApplications.length}}" class="pair"><text>独立报销</text>{{detail.app.independentReason}}</view>
-        <view wx:for="{{detail.app.linkedApplications}}" wx:key="id" class="pair"><text>关联申请</text>{{item.appNo}} {{item.title}}</view>
+        <block wx:if="{{detail.app.type==='reimbursement'}}">
+          <view class="pair"><text>报销说明</text>{{detail.app.description}}</view>
+          <view wx:if="{{!detail.app.linkedApplications.length}}" class="pair"><text>独立报销</text>{{detail.app.independentReason}}</view>
+          <view wx:for="{{detail.app.linkedApplications}}" wx:key="id" class="pair"><text>关联申请</text>{{item.appNo}} {{item.title}}</view>
+        </block>
         <view wx:if="{{detail.app.remarks}}" class="pair"><text>备注</text>{{detail.app.remarks}}</view>
       </view>
     </view>
-    <view class="card">
+    <view class="card" wx:if="{{detail.app.type==='travel'}}">
+      <view class="row"><text class="strong">行程安排</text><text class="pill">{{detail.app.durationDays}} 天</text></view>
+      <view class="line">
+        <view class="pair"><text>出发地</text>{{detail.app.departure}}</view>
+        <view class="pair"><text>目的地</text>{{detail.app.destination}}</view>
+        <view class="pair"><text>出差日期</text>{{detail.app.startDate}} 至 {{detail.app.endDate}}</view>
+        <view class="pair"><text>出差目的</text>{{detail.app.purpose}}</view>
+        <view class="pair"><text>交通方式</text>{{detail.app.transportation}}</view>
+        <view class="pair" wx:if="{{detail.app.companions}}"><text>同行人员</text>{{detail.app.companions}}</view>
+        <view class="pair"><text>差旅预算</text>¥ {{detail.app.budget}}</view>
+      </view>
+    </view>
+    <view class="card" wx:else>
       <view class="row"><text class="strong">费用明细</text><text class="muted">共 {{detail.app.items.length}} 项 · ¥ {{detail.app.totalAmount}}</text></view>
       <view class="line" wx:for="{{detail.app.items}}" wx:key="id">
         <view class="row"><text>{{index+1}}. {{categoryNames[item.category]}}</text><text>¥ {{item.amount}}</text></view>
@@ -30,7 +44,7 @@
       <view class="strong">附件（{{detail.files.length}}）</view>
       <view wx:for="{{detail.files}}" wx:key="id" class="row line" data-id="{{item.id}}" data-pdf="{{item.mimeType==='application/pdf'}}" bindtap="preview">
         <image wx:if="{{thumbnails[item.id]}}" src="{{thumbnails[item.id]}}" mode="aspectFill" class="thumb"/>
-        <view class="grow">{{item.originalName}}<view class="sub">明细 {{item.line}}　{{item.receiptNumber}}</view></view><text>查看 ›</text>
+        <view class="grow">{{item.originalName}}<view class="sub" wx:if="{{item.line}}">明细 {{item.line}}　{{item.receiptNumber}}</view></view><text>查看 ›</text>
       </view>
     </view>
     <view class="card">
@@ -41,6 +55,9 @@
         <view class="sub">{{item.approver}}　{{item.date}}</view><view wx:if="{{item.opinion}}">{{item.opinion}}</view>
       </view>
       <view class="step" wx:if="{{detail.app.status==='withdrawn'}}">已撤回　{{detail.withdrawal}}</view>
+    </view>
+    <view class="bar row" wx:if="{{detail.canCopy}}">
+      <button class="primary" disabled="{{busy}}" bindtap="copy">复制重提</button>
     </view>
     <block wx:if="{{detail.decisionId || detail.canWithdraw}}">
       <view class="card">
